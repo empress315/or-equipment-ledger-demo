@@ -253,6 +253,53 @@ html,body{overscroll-behavior:none}
 .camov .cbar button{min-width:200px;justify-content:center}
 .camov .ctop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:#fff;font-size:15px;text-align:center;background:linear-gradient(rgb(0 0 0/.6),transparent)}
 .bkw{border-left:3px solid var(--am)}
+/* 読み取り欄の「カメラ」ボタン */
+.scanf input{padding-right:104px}
+.camin{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 14px;border-radius:9px;background:var(--nv)!important;color:var(--nvi);border:0!important;font-size:14px;gap:6px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.camin svg.i{width:18px;height:18px}
+.scanf{max-width:none}
+/* 見出しの横のバッジやリンクが窮屈なときは折り返す */
+.card h3{flex-wrap:wrap;row-gap:6px}.card h3 a{white-space:nowrap}
+.toast{width:max-content;max-width:calc(100vw - 32px);text-align:left}
+.drh .note{white-space:normal}
+@media(max-width:600px){
+ h1{font-size:26px}.lead{font-size:14px}
+ .hd{margin-bottom:16px}
+ .modebar{margin:-8px 0 6px;justify-content:space-between}
+ .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .tools .sch{grid-column:1/-1;max-width:none}
+ .tools select{width:100%;flex:none;font-size:15px;padding:8px 10px}
+ .k .ib{font-size:12px}
+ .card h3{font-size:14.5px}
+ .card h3 .tag{font-size:12px;padding:2px 9px}
+ /* 表はスマホでは1行をカード状に並べる */
+ table.stk thead{display:none}
+ table.stk tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:11px 14px;border-bottom:1px solid var(--ln)}
+ table.stk tbody tr:last-child{border-bottom:0}
+ table.stk td{display:block;padding:0;border:0;font-size:14px}
+ table.stk td.hide-s,table.stk td.hide-m{display:none!important}
+ table.stk td.empty{flex-basis:100%;padding:20px;text-align:center}
+ table.lgt td:nth-child(1){order:1;font-size:12.5px;color:var(--sub)}
+ table.lgt td:nth-child(3){order:2}
+ table.lgt td:nth-child(2){order:3;font-size:13px;margin-left:auto}
+ table.lgt td:nth-child(5){order:4;flex-basis:100%}
+ table.rpt td:nth-child(1){order:1;font-size:12.5px;color:var(--sub)}
+ table.rpt td:nth-child(3){order:2}
+ table.rpt td:nth-child(2){order:4;flex-basis:100%}
+ table.rpt td:nth-child(2) b{font-weight:500}
+ table.rpt td:nth-child(2) .sm{display:inline;margin-left:6px}
+ table.rpt td:nth-child(4){order:5;flex-basis:100%;color:var(--sub)}
+ table.rnt td:nth-child(1){flex-basis:100%}
+ table.rnt td:nth-child(1) .sm{display:inline;margin-left:6px}
+ table.rnt td:nth-child(4){flex:1 1 55%}
+ table.rnt td:nth-child(5){flex:1 1 35%;text-align:right}
+ table.rnt td:nth-child(5) .sm{display:block}
+ table.rnt tr.odr td:first-child{box-shadow:none}
+ table.rnt tr.odr{box-shadow:inset 3px 0 0 var(--am)}
+ .mini .wt{max-width:none}
+ .rnmini li{flex-wrap:wrap}
+ .rnmini li .wt{flex-basis:100%;justify-content:flex-start}
+}
 .bkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 
@@ -270,7 +317,7 @@ html,body{overscroll-behavior:none}
 <script src="lib/qrcode.js"></script>
 <script>
 {
-const P={truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>',logo:'<path d="M4 20 12 4l8 16"/><path d="M8 20l4-8 4 8"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',fac:'<path d="M3 21h18M5 21V8l5 3V8l5 3V4h4v17"/>',yen:'<path d="m6 3 6 8 6-8M12 11v10M7 13h10M7 17h10"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',wind:'<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>',drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
+const P={camera:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.5-2h6.8l1.5 2h1.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/>',truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>',logo:'<path d="M4 20 12 4l8 16"/><path d="M8 20l4-8 4 8"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',fac:'<path d="M3 21h18M5 21V8l5 3V8l5 3V4h4v17"/>',yen:'<path d="m6 3 6 8 6-8M12 11v10M7 13h10M7 17h10"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',wind:'<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>',drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
 const CAT={'電気手術器':['zap','Electrosurgical unit'],'内視鏡':['monitor','Endoscope system'],'麻酔器':['wind','Anesthesia machine'],'ポンプ':['drop','Infusion / syringe pump'],'無影灯':['sun','Surgical light'],'手術台':['bed','Operating table'],'その他':['box','Other']};
 const ST={ok:['使用可','b','check'],fix:['修理中','r','wrench'],chk:['点検待ち','a','clock'],ret:['廃棄予定','','x']};
@@ -359,8 +406,7 @@ const isA=()=>!!me;
 const IDLE=5*60*1000;
 const stamp=()=>{const d=new Date();return `${ds(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const logx=(act,eq,detail,who)=>{db.log.unshift({t:stamp(),who:who||(me?me.role+'（管理者）':'不明'),act,eq:eq||'',detail:detail||''})};
-const modebar=()=>me?`<div class="modebar"><span class="mode a" title="5分間操作がないと自動でログアウトします">${ic('shield')}管理者モード：${esc(me.role)}</span><button class="ghost" id="logout">${ic('out')}ログアウト</button>${camBtn()}</div>`:`<div class="modebar"><span class="mode v">${ic('eye')}閲覧モード</span><button class="ghost" id="login">${ic('lock')}管理者ログイン</button>${camBtn()}</div>`;
-const camBtn=()=>`<button class="pri" id="camopen" style="min-height:38px;padding:4px 14px;font-size:14px">${ic('scan')}カメラで読み取る</button>`;
+const modebar=()=>me?`<div class="modebar"><span class="mode a" title="5分間操作がないと自動でログアウトします">${ic('shield')}管理者モード：${esc(me.role)}</span><button class="ghost" id="logout">${ic('out')}ログアウト</button></div>`:`<div class="modebar"><span class="mode v">${ic('eye')}閲覧モード</span><button class="ghost" id="login">${ic('lock')}管理者ログイン</button></div>`;
 function armIdle(){clearTimeout(idleT);if(me)idleT=setTimeout(()=>logout(true),IDLE)}
 function logout(auto){if(!me)return;logx(auto?'自動ログアウト':'ログアウト');save();me=null;editing=false;pendRep=null;clearTimeout(idleT);if(AV.has(cur))location.hash='home';render();toast(auto?'一定時間操作がなかったため、閲覧モードに戻りました':'ログアウトしました。閲覧モードです','lock')}
 function showLogin(){const o=$('ov');o.innerHTML=`<form class="dlg" id="pinf" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">${ic('lock')}管理者ログイン</h2><p class="note" style="margin:0">職種を選び、共用のPIN（4桁）を入力してください。</p><div class="seg" role="radiogroup" aria-label="職種">${ROLES.map((r,i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span>${r}</span></label>`).join('')}</div><input id="pin" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"><div class="err" id="perr" role="alert"></div><div class="row"><button class="pri" style="flex:1;justify-content:center">ログイン</button><button type="button" id="pcancel">キャンセル</button></div><p class="note" style="margin:14px 0 0">デモ用PIN：1234（共用）</p></form>`;o.classList.add('on');setTimeout(()=>$('pin')?.focus(),0)}
@@ -377,7 +423,7 @@ function vLog(){
  return `<div class="hd"><div><h1>変更履歴</h1><p class="lead">登録・修正・状態変更・記録・不具合報告・ログインを自動で記録しています。管理者だけが閲覧でき、記録の削除や修正はできません。</p></div></div>
  <div class="tools"><div class="sch">${ic('search')}<input id="lq" type="search" placeholder="担当者・機器・内容で検索" value="${esc(lq)}" aria-label="変更履歴を検索"></div>
  <select id="la" aria-label="操作の種類"><option value="">すべての操作</option>${acts.map(a=>`<option ${a===la?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
- <div class="pnl tw"><table><thead><tr><th>日時</th><th>担当者</th><th>操作</th><th class="hide-s">機器</th><th>内容</th></tr></thead><tbody>
+ <div class="pnl tw"><table class="stk lgt"><thead><tr><th>日時</th><th>担当者</th><th>操作</th><th class="hide-s">機器</th><th>内容</th></tr></thead><tbody>
  ${L.map(x=>`<tr class="${x.eq?'rw':''}" ${x.eq?`data-id="${esc(x.eq)}" tabindex="0"`:''}><td class="mono">${esc(x.t)}</td><td>${un(x.who)}</td><td><span class="tag ${/報告/.test(x.act)?'a':/ログ/.test(x.act)?'':'b'}">${esc(x.act)}</span></td><td class="hide-s mono">${esc(x.eq||'—')}</td><td>${esc(x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">該当する記録はありません</td></tr>'}
  </tbody></table></div>`;
 }
@@ -415,7 +461,7 @@ function vHome(){
  const mx=Math.max(4,...mc.map(x=>x.length)),top=Math.ceil(mx/4)*4;
  const recent=[...db.rp].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
  return `<div class="hd"><div><h1>ダッシュボード</h1><p class="lead">手術室の医療機器 ${db.eq.length}台の状態と修理の動き</p></div>
- <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="バーコードを読み取る / 管理番号を入力" autocomplete="off" aria-label="バーコード読み取り"></form>
+ <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="管理番号を入力 / カメラで読み取る" autocomplete="off" aria-label="管理番号を入力、またはカメラで読み取る"><button type="button" id="camopen" class="camin" aria-label="カメラで読み取る">${ic('camera')}<span>カメラ</span></button></form>
  ${isA()?`<button class="pri" data-go="new">${ic('plus')}機器を登録</button>`:''}</div>
  <h2 style="margin-bottom:10px">概要</h2>
  <div class="kp">
@@ -468,7 +514,7 @@ function vRepair(){
  <div class="pnl" style="padding:16px;margin-bottom:16px"><h2>${ic('chart')}修理費の多い機器（累計）</h2>
  ${top.map(([id,c])=>{const e=db.eq.find(x=>x.id===id);return `<div class="cost"><span>${esc(e?e.name:id)}<span class="sm mono">${esc(id)}</span></span><i style="width:${c/mx*100}%"></i><b class="mono">${yen(c)}</b></div>`}).join('')}
  <p class="note" style="margin:6px 0 0">年度別の修理費：${yrs.map(y=>`${y}年度 ${yen(db.rp.filter(r=>fy(r.d)===y).reduce((a,r)=>a+ +r.c,0))}`).join(' ／ ')}</p></div>
- <div class="pnl tw"><table><thead><tr><th>日付</th><th>機器</th><th>種別</th><th>内容</th><th class="hide-m">業者</th><th class="hide-m">記録者</th><th class="hide-s">費用</th></tr></thead><tbody>
+ <div class="pnl tw"><table class="stk rpt"><thead><tr><th>日付</th><th>機器</th><th>種別</th><th>内容</th><th class="hide-m">業者</th><th class="hide-m">記録者</th><th class="hide-s">費用</th></tr></thead><tbody>
  ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
  </tbody></table></div>`;
 }
@@ -570,7 +616,7 @@ function vRental(){
   <div class="k"><div class="ib">${ic('ret')}返却待ち</div><b>${act.filter(r=>r.st==='wait').length}<small> 台</small></b></div>
  </div>
  <div class="tools"><select id="rsf" aria-label="表示する範囲" style="max-width:240px"><option value="open">貸出中（返却待ちを含む）</option><option value="done" ${rsf==='done'?'selected':''}>返却済み</option><option value="all" ${rsf==='all'?'selected':''}>すべて</option></select></div>
- <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-s">種別 / 代わり</th><th class="hide-m">業者</th><th>場所・最終確認</th><th>返却予定</th><th class="hide-s">状態</th></tr></thead><tbody>
+ <div class="pnl tw"><table class="stk rnt"><thead><tr><th>機器</th><th class="hide-s">種別 / 代わり</th><th class="hide-m">業者</th><th>場所・最終確認</th><th>返却予定</th><th class="hide-s">状態</th></tr></thead><tbody>
  ${L.map(r=>`<tr class="rw ${rnSev(r)===0?'odr':''}" data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.name)}</b><span class="sm mono">${esc(r.id)}</span></td><td class="hide-s">${esc(r.kind)}${r.for?`<span class="sm mono">${esc(r.for)} の代わり</span>`:''}</td><td class="hide-m">${esc(r.maker)}${r.contact?`<span class="sm">担当 ${esc(r.contact)}</span>`:''}</td><td>${r.st==='done'?'—':`${esc(r.loc||'—')}<span class="sm">${r.seen?esc(r.seen.slice(5))+' · '+un(r.seenBy):'確認なし'}</span>`}</td><td class="mono">${r.st==='done'?`返却 ${jd(r.ret?.d).slice(5)}`:(r.due?jd(r.due).slice(5):'未定')}${wtags(r)?`<span class="sm">${wtags(r)}</span>`:''}</td><td class="hide-s">${rtag(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する代替機はありません</td></tr>'}
  </tbody></table></div>`;
 }
