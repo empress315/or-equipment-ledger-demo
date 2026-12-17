@@ -790,7 +790,7 @@ let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefa
 async function exportBk(){if(!db.meta)db.meta={};const t=new Date();const name=`kikidaicho-backup-${ds(t).replaceAll('-','')}-${pad(t.getHours())}${pad(t.getMinutes())}.json`;
  db.meta.lastBackup=t.toISOString();logx('バックアップを書き出し','',name);const blob=new Blob([JSON.stringify({app:'or-equip-ledger',ver:1,at:t.toISOString(),db},null,1)],{type:'application/json'});
  const file=new File([blob],name,{type:'application/json'});let done=false;
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done=true}catch(x){if(x.name==='AbortError'){toast('書き出しをキャンセルしました','x');return}}}
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done=true}catch(x){if(x.name==='AbortError'){toast('書き出しをキャンセルしました','x');return}}}
  if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
  save();render();toast('バックアップを書き出しました','copy')}
 function importBk(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('ファイルを読み込めませんでした','alert');return}
