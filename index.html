@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>機器台帳（デモ版）</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e6ecf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1017" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="機器台帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 手術室で毎日開く機器台帳。静かで柔らかい、迷わない
+   IDEA すりガラス越しの青みグレー：左上から光が差し、半透明の面が重なる
+   PICTURE ダッシュボードの状態ドーナツと月別修理の棒グラフ、台帳では一覧そのもの
+   COLOUR 霧のグレー地 #e7e9f0 / 面 #f3f4f8 / 濃紺 #1d2133 を選択中に / シアン・青・藍を図に
+   TYPE Outfit（数字・英字）+ Zen Kaku Gothic New（和文）
+   LAYOUT 横長: 浮いたレール＋本文、詳細は右ドロワー。スマホ: 下タブ＋縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#e3e6ee,#101219);--fr:light-dark(#f2f3f7,#161922);--pn:light-dark(#eceef4,#1d2029);--pn2:light-dark(#e4e7ee,#242836);--wh:light-dark(#fbfbfd,#232736);--ln:light-dark(#dcdfe8,#2e3342);--ink:light-dark(#1d2133,#e8eaf2);--sub:light-dark(#6b7186,#9aa1b5);--nv:light-dark(#1d2133,#e8eaf2);--nvi:light-dark(#ffffff,#1d2133);--bl:light-dark(#2f66f0,#7aa2ff);--blbg:light-dark(#e1e9fd,#232f52);--cy:light-dark(#25bfe0,#4fd2ee);--cybg:light-dark(#dcf3f9,#173a44);--in:light-dark(#5a45e0,#9d8dff);--inbg:light-dark(#e8e4fb,#2c2650);--am:light-dark(#a8690a,#f0b44c);--ambg:light-dark(#f8eedb,#3a2f17);--gy:light-dark(#cfd3de,#3b4152);--sh:0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.04)) inset,0 12px 28px -14px light-dark(rgb(40 50 90/.22),rgb(0 0 0/.6));--hatch:repeating-linear-gradient(135deg,light-dark(rgb(110 120 150/.045),rgb(255 255 255/.025)) 0 1px,transparent 1px 7px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Outfit","Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.app{display:grid;grid-template-columns:104px minmax(0,1fr);height:100%;background:var(--fr) var(--hatch)}
+@media(min-width:900px){body{padding:18px}.app{height:calc(100% - 0px);border-radius:28px;box-shadow:0 30px 60px -30px rgb(30 40 80/.35);overflow:hidden}}
+nav{display:flex;flex-direction:column;align-items:center;padding:22px 0}
+nav .logo{width:44px;height:44px;display:grid;place-items:center;color:var(--ink);margin-bottom:22px}
+nav .logo svg.i{width:30px;height:30px;stroke-width:1.6}
+nav .rail{display:flex;flex-direction:column;gap:10px;padding:14px 10px;background:var(--wh);border-radius:20px;box-shadow:var(--sh)}
+nav a{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;color:var(--sub);text-decoration:none;font-size:11px}
+nav a span{display:none}
+nav a.on{background:var(--nv);color:var(--nvi);box-shadow:0 8px 16px -8px rgb(20 25 50/.6)}
+nav a:hover:not(.on){background:var(--pn2);color:var(--ink)}
+nav a::after{content:attr(data-tip);position:absolute;left:58px;top:50%;transform:translateY(-50%);background:#454a5c;color:#fff;font-size:12.5px;padding:5px 10px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+nav a:hover::after,nav a:focus-visible::after{opacity:1}
+nav hr{width:30px;border:0;border-top:1px solid var(--ln);margin:2px auto}
+main{overflow:auto;padding:26px max(16px,3vw) 48px 12px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px}
+.hd>div:first-child{flex:1 1 300px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0;font-weight:500;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 14px;font-weight:500;display:flex;align-items:center;gap:8px}
+h3{font-size:15px;font-weight:500;margin:0 0 12px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+h3 svg.i{color:var(--sub)}
+.lead{color:var(--sub);margin:6px 0 0;font-size:15px}
+.note{font-size:13px;color:var(--sub)}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--wh);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;box-shadow:var(--sh)}
+button:hover{background:var(--fr)}
+button.pri{background:var(--nv);color:var(--nvi)}
+button.ic{padding:0;width:44px;justify-content:center}
+:is(button,a,input,select,textarea,tr):focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+input,select,textarea{font:16px inherit;font-family:inherit;min-height:46px;padding:9px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--wh);color:var(--ink);width:100%}
+select{box-shadow:var(--sh);border-color:transparent}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:13px;color:var(--sub)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.kp{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));margin-bottom:18px}
+.k{background:var(--pn);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;background-image:var(--hatch)}
+.k .ib{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.k .ib svg.i{width:18px;height:18px}
+.k b{display:block;font-size:30px;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k b small{font-size:15px;color:var(--sub);font-weight:400}
+.k.r b{color:var(--in)}.k.a b{color:var(--am)}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:18px}
+.card{background:var(--wh);border-radius:18px;padding:22px 24px;box-shadow:var(--sh)}
+.donut{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:22px;align-items:center}
+.donut svg{width:100%;height:auto}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lg li{display:flex;align-items:center;gap:9px;font-size:15px}
+.lg i{width:11px;height:11px;border-radius:50%;flex:none}
+.lg b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.bars{position:relative;height:240px;padding:8px 0 26px 34px}
+.gl{position:absolute;left:34px;right:0;border-top:1px solid var(--ln)}
+.gl span{position:absolute;right:calc(100% + 10px);top:-10px;font-size:12.5px;color:var(--sub)}
+.plot{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:space-around;gap:6px}
+.col{position:relative;flex:1;max-width:46px;height:100%;display:flex;align-items:flex-end}
+.col i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(var(--bl),color-mix(in srgb,var(--bl) 75%,var(--in)))}
+.col.now i{background:linear-gradient(var(--cy),color-mix(in srgb,var(--cy) 70%,var(--bl)))}
+.col em{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.col span{position:absolute;left:50%;transform:translateX(-50%);font-size:12.5px;font-weight:500;white-space:nowrap}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);cursor:pointer}
+.mini li:first-child{border-top:0}
+.mini li>div{flex:1}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.sch{position:relative;flex:1 1 280px;max-width:440px}
+.sch>svg{position:absolute;left:14px;top:13px;color:var(--sub)}
+.sch input{padding-left:44px;padding-right:44px;background:var(--pn);border-color:transparent}
+.sch kbd{position:absolute;right:10px;top:10px;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--wh);font:13px inherit;box-shadow:var(--sh);color:var(--sub)}
+.tools select{width:auto;flex:0 1 180px}
+.pnl{background:var(--wh);border-radius:18px;box-shadow:var(--sh)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-size:13px;color:var(--sub);font-weight:400;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.rw{cursor:pointer}
+tbody tr.rw:hover td{background:var(--fr)}
+tr.sel td{background:var(--blbg)!important}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm{display:block;font-size:12.5px;color:var(--sub)}
+.eqn{display:flex;gap:12px;align-items:center}
+.eqn .ib{width:38px;height:38px;border-radius:11px;background:var(--pn);display:grid;place-items:center;color:var(--ink);flex:none}
+.eqn b{font-weight:500}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:99px;font-size:13px;white-space:nowrap;background:var(--pn);color:var(--sub)}
+.tag.b{background:var(--cybg);color:light-dark(#11809a,var(--cy))}.tag.r{background:var(--inbg);color:var(--in)}.tag.a{background:var(--blbg);color:var(--bl)}
+.tag svg.i{width:14px;height:14px;vertical-align:0}
+.life{width:112px}
+.life i{display:block;height:5px;border-radius:9px;background:var(--pn2);overflow:hidden;margin-top:5px}
+.life i b{display:block;height:100%;background:var(--bl);border-radius:9px}
+.life.over i b{background:var(--am)}
+.empty{padding:28px;text-align:center;color:var(--sub)}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--fr);box-shadow:-20px 0 50px -20px rgb(20 30 60/.35);transform:translateX(calc(100% + 48px));transition:transform .25s;display:flex;flex-direction:column;z-index:5}
+@media(min-width:900px){.dr{top:18px;bottom:18px;right:18px;border-radius:24px 28px 28px 24px}}
+.dr.on{transform:none}
+.drh{display:flex;gap:14px;align-items:center;padding:20px 22px 16px}
+.drh>div:nth-child(2){flex:1}
+.drh .ib{width:48px;height:48px;border-radius:14px;background:var(--nv);color:var(--nvi);display:grid;place-items:center}
+.drb{overflow:auto;padding:4px 22px 30px}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.dl>div{padding:12px 14px;background:var(--wh);border-radius:12px;box-shadow:var(--sh)}
+.dl dt{font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.dl dt svg.i{width:15px;height:15px}
+.dl dd{margin:3px 0 0;font-weight:500}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.hist .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--wh);color:var(--sub);box-shadow:var(--sh)}
+.hist .ib.r{color:var(--in)}.hist .ib.b{color:var(--cy)}
+.hist p{margin:3px 0 0;font-size:15px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fg .w{grid-column:1/-1}
+.box{background:var(--wh);border-radius:16px;padding:16px;margin:4px 0 18px;box-shadow:var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.req{color:var(--in)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--nv);color:var(--nvi);padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1}
+.form{max-width:780px;padding:24px}
+.cost{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.cost i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bl),var(--in))}
+@media(prefers-reduced-motion:reduce){.dr,.toast,nav a::after{transition:none}}
+@media(max-width:899px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+main{padding:20px 16px 40px}
+nav{grid-row:2;padding:6px 8px;background:var(--wh);box-shadow:0 -1px 0 var(--ln)}
+nav .logo,nav hr{display:none}
+nav .rail{flex-direction:row;justify-content:space-around;width:100%;padding:0;background:none;box-shadow:none;gap:4px}
+nav a{width:auto;flex:1;height:56px;gap:0;align-content:center}
+nav a span{display:block}
+nav a::after{display:none}
+.hide-m{display:none}}
+@media(max-width:600px){.kp{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.k{padding:14px}.k b{font-size:23px}
+table{font-size:14px}th,td{padding:10px 8px}.hide-s{display:none}.fg{grid-template-columns:minmax(0,1fr)}.life{width:70px}.dl .life{width:auto}.eqn .ib{display:none}
+.donut{grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:16px}.card{padding:18px}}
+
+.lbl{background:#fff;color:#14181f;border-radius:10px;padding:7px 12px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;border:1px solid #d5dae1;box-shadow:0 8px 20px -14px rgb(30 40 60/.4);text-align:left;width:min(100%,360px)}
+.lbl .lt{display:flex;align-items:baseline;gap:8px}.lbl .lt small{flex:1}
+.lbl .qr svg{width:52px;height:52px;display:block}
+.lbl svg.bc{width:100%;height:20px;display:block;margin:2px 0 3px}
+.lbl b{display:block;font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1.15}
+.lbl small{display:block;font-size:12px;color:#4a5260;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbls{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));justify-items:start}
+.lbls .lbl{cursor:pointer}
+.lbw{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:18px}
+.lbl.in{background:var(--gl2);color:var(--ink);border:1px solid var(--glb);box-shadow:var(--sh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);cursor:default}
+.lbl.in small{color:var(--sub)}
+.lbl.in .qr svg rect{fill:transparent}
+.lbl.in svg.bc>rect{fill:transparent!important}
+:root[data-theme=dark] .lbl.in .qr,:root[data-theme=dark] .lbl.in svg.bc{background:#fff;padding:4px;border-radius:4px}
+:root[data-theme=dark] .lbl.in .qr svg rect{fill:#fff}
+:root[data-theme=dark] .lbl.in{grid-template-columns:60px minmax(0,1fr)}
+.sec{font-size:13px;color:var(--sub);margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.modebar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-10px 0 8px;flex-wrap:wrap}
+.mode{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
+.mode svg.i{width:16px;height:16px}
+.mode.v{background:var(--cybg);color:light-dark(#11809a,var(--cy))}.mode.a{background:var(--blbg);color:var(--bl)}
+.lockn{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);border:1px dashed var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.ov{position:fixed;inset:0;background:rgb(20 28 40/.35);display:none;place-items:center;z-index:20;padding:16px}
+.ov.on{display:grid}
+.dlg{width:min(380px,100%);background:light-dark(rgb(240 244 247/.94),rgb(24 29 40/.95));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--glb);border-radius:22px;padding:24px;box-shadow:0 30px 60px -20px rgb(0 0 0/.4)}
+.dlg h2{font-size:20px}
+input.pinin{font-size:28px;letter-spacing:.5em;text-align:center;margin:8px 0 0}
+.err{color:light-dark(#c4302b,#ff8078);font-size:14px;min-height:1.5em;margin:6px 0 8px}
+.rep{border-left:3px solid var(--am);padding:9px 12px;margin:0 0 10px;background:var(--gl2);border-radius:0 12px 12px 0}
+.rep p{margin:2px 0 4px;font-size:15px}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.shd .sec{margin:0}
+details.lg2{margin:6px 0 0}
+details.lg2 summary{cursor:pointer;font-size:14px;color:var(--sub);padding:6px 0}
+/* すりガラス（Frosted glass）テーマ */
+:root{--gl:light-dark(rgb(255 255 255/.38),rgb(44 52 68/.42));--gl2:light-dark(rgb(255 255 255/.5),rgb(52 61 79/.55));--glb:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.09));--fr:light-dark(rgb(236 241 245/.55),rgb(22 27 37/.55));--ln:light-dark(rgb(120 140 160/.22),rgb(255 255 255/.09));--pn:light-dark(rgb(255 255 255/.45),rgb(255 255 255/.06));--pn2:light-dark(rgb(120 140 160/.16),rgb(255 255 255/.08));--nv:light-dark(#151b27,#eef2f6);--nvi:light-dark(#ffffff,#151b27);--ink:light-dark(#1a2230,#e9eef4);--sub:light-dark(#5d6b7b,#a3b0bf);--sh:0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05)) inset,0 18px 36px -20px light-dark(rgb(40 60 85/.35),rgb(0 0 0/.7));--hatch:repeating-linear-gradient(135deg,light-dark(rgb(255 255 255/.22),rgb(255 255 255/.025)) 0 1px,transparent 1px 7px)}
+body{background:light-dark(#c3cfda,#0c1017);background-image:radial-gradient(60% 55% at 4% 0%,light-dark(rgb(255 255 255/.95),rgb(120 150 190/.22)),transparent 70%),radial-gradient(50% 60% at 100% 100%,light-dark(rgb(150 172 194/.75),rgb(40 70 110/.35)),transparent 70%),linear-gradient(160deg,light-dark(#e6ecf1,#141a24),light-dark(#b7c5d2,#0b0f16));background-attachment:fixed}
+.app{background:var(--fr);background-image:radial-gradient(42% 38% at 0% 0%,light-dark(rgb(255 255 255/.9),rgb(130 160 200/.16)),transparent 75%),radial-gradient(45% 50% at 62% 48%,light-dark(rgb(255 255 255/.35),rgb(90 120 160/.08)),transparent 70%),radial-gradient(55% 60% at 100% 100%,light-dark(rgb(140 162 186/.45),rgb(40 70 110/.25)),transparent 70%);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);border:1px solid var(--glb)}
+nav .rail,.card,.pnl,.box,.dl>div,button,select,input,textarea,.hist .ib,.sch kbd{background:var(--gl2);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--glb)}
+.sch input{background:var(--gl);border-color:var(--glb)}
+.k{background-color:var(--gl);border:1px solid var(--glb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+button.pri{background:var(--nv);color:var(--nvi);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+button:hover{background:var(--glb)}button.pri:hover{background:var(--nv);opacity:.92}
+nav a.on{background:var(--nv);color:var(--nvi);box-shadow:0 10px 18px -8px rgb(15 22 35/.55)}
+nav a:hover:not(.on){background:var(--pn)}
+.eqn .ib{background:var(--gl2);border:1px solid var(--glb)}
+tbody tr.rw:hover td{background:light-dark(rgb(255 255 255/.45),rgb(255 255 255/.04))}
+th{background:transparent}
+.dr{background:light-dark(rgb(232 238 243/.72),rgb(22 27 37/.78));-webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3);border:1px solid var(--glb)}
+.drh .ib{background:var(--nv);color:var(--nvi)}
+.donut svg circle:first-of-type{stroke:var(--pn2)}
+.toast{background:light-dark(rgb(21 27 39/.88),rgb(238 242 246/.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+button.ghost{min-height:34px;padding:2px 10px;font-size:13px;background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--sub)}
+button.ghost:hover{background:var(--pn);color:var(--ink)}
+.scanf{flex:1 1 300px;max-width:400px}
+@media(max-width:899px){nav{background:light-dark(rgb(240 244 247/.7),rgb(20 25 34/.75));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -1px 0 var(--glb)}nav .rail{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}.app{border:0}}
+.seg{display:flex;gap:8px;margin-top:14px}.seg label{flex:1;margin:0}.seg input{position:absolute;opacity:0;pointer-events:none}.seg span{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn2);font-size:14px;cursor:pointer}.seg input:checked+span{background:var(--nv);color:var(--nvi);border-color:transparent}.seg input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.nmf{border-top:1px dashed var(--ln);padding-top:10px}.nmf svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.unk{color:var(--sub);font-style:normal;border:1px dashed currentColor;border-radius:6px;padding:0 6px;font-size:.92em}
+.dl dd .sm{display:block;font-size:11.5px;opacity:.65;margin-top:2px}
+.tag.am{background:var(--ambg);color:var(--am)}
+.mini li.od{box-shadow:inset 3px 0 0 var(--am);padding-left:10px}
+.mini .wt{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:46%}
+.mini .sm svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+tr.odr td:first-child{box-shadow:inset 3px 0 0 var(--am)}
+td .sm .tag{margin:3px 4px 0 0}
+.k.a2 b{color:var(--am)}
+.step{display:flex;gap:4px;font-size:12.5px;margin:0 0 16px}
+.step span{flex:1;text-align:center;padding:7px 4px;border-radius:9px;background:var(--gl2);border:1px solid var(--glb);color:var(--sub)}
+.step span.d{background:var(--nv);color:var(--nvi);border-color:transparent}
+.step span.n{outline:2px solid var(--bl);outline-offset:-2px;color:var(--ink);font-weight:600}
+.lbl.rn{border:2px dashed #c98a1a;grid-template-rows:auto auto}
+.lbl.rn .rh{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#a8690a;border-bottom:1px solid #eee;padding-bottom:3px;margin-bottom:-4px}
+.lbl.rn.in{border:2px dashed var(--am)}.lbl.rn.in .rh{color:var(--am);border-color:var(--ln)}
+.accl{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:14.5px}
+.accl li{display:flex;gap:6px;align-items:center}.accl svg.i{width:15px;height:15px;color:var(--sub)}
+.accf{border:1px solid var(--ln);border-radius:12px;padding:8px 12px 10px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.accf legend{font-size:13px;color:var(--sub);padding:0 4px}
+.ck{display:flex!important;align-items:center;gap:8px;min-height:40px;font-size:14.5px;cursor:pointer}
+.ck input{width:20px;height:20px;min-height:0;accent-color:var(--bl);flex:none}
+.lnk{all:unset;cursor:pointer;color:var(--bl);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.accl,.accf{grid-template-columns:minmax(0,1fr)}.mini .wt{max-width:none}.step{font-size:11.5px}}
+
+/* アプリ版：ノッチ・ホームバー（safe area）への対応 */
+@media(min-width:900px){body{padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}}
+@media(max-width:899px){main{padding-top:calc(20px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}.toast{bottom:calc(90px + env(safe-area-inset-bottom))}.drh{padding-top:calc(20px + env(safe-area-inset-top))}}
+html,body{overscroll-behavior:none}
+.camov{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+.camov.on{display:flex}
+.camov video{flex:1;width:100%;object-fit:cover;min-height:0}
+.camov .frame{position:absolute;left:50%;top:42%;width:min(72vw,300px);aspect-ratio:1.4;transform:translate(-50%,-50%);border:3px solid rgb(255 255 255/.9);border-radius:18px;box-shadow:0 0 0 100vmax rgb(0 0 0/.35);pointer-events:none}
+.camov .cbar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;text-align:center;background:linear-gradient(transparent,rgb(0 0 0/.7))}
+.camov .cbar button{min-width:200px;justify-content:center}
+.camov .ctop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:#fff;font-size:15px;text-align:center;background:linear-gradient(rgb(0 0 0/.6),transparent)}
+.bkw{border-left:3px solid var(--am)}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+
+</head>
+<body>
+<div class="app">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<aside class="dr" id="dr" aria-label="機器の詳細"></aside>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov"></div>
+<div class="camov" id="cam" role="dialog" aria-label="カメラで読み取る"></div>
+<script src="lib/JsBarcode.code128.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+{
+const P={truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>',logo:'<path d="M4 20 12 4l8 16"/><path d="M8 20l4-8 4 8"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',fac:'<path d="M3 21h18M5 21V8l5 3V8l5 3V4h4v17"/>',yen:'<path d="m6 3 6 8 6-8M12 11v10M7 13h10M7 17h10"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',wind:'<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>',drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
+const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
+const CAT={'電気手術器':['zap','Electrosurgical unit'],'内視鏡':['monitor','Endoscope system'],'麻酔器':['wind','Anesthesia machine'],'ポンプ':['drop','Infusion / syringe pump'],'無影灯':['sun','Surgical light'],'手術台':['bed','Operating table'],'その他':['box','Other']};
+const ST={ok:['使用可','b','check'],fix:['修理中','r','wrench'],chk:['点検待ち','a','clock'],ret:['廃棄予定','','x']};
+
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ago=(y,m=0,dd=0)=>{const d=new Date(now);d.setFullYear(d.getFullYear()-y);d.setMonth(d.getMonth()-m);d.setDate(d.getDate()-dd);return ds(d)};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const jd=s=>s?s.replaceAll('-','/'):'—';
+const age=s=>(now-pd(s))/(365.25*864e5);
+const yen=n=>'¥'+Number(n||0).toLocaleString('ja-JP');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fy=d=>{const x=pd(d);return x.getMonth()<3?x.getFullYear()-1:x.getFullYear()};
+
+const withReg=L=>L.map((e,i)=>e.id==='OR-LGT-002'?e:{...e,regBy:i%2?'佐藤（看護師）':'田中（臨床工学技士）',regAt:e.buy+' 10:00'});
+const RNSEED=()=>{const t=h=>`${ago(0)} ${h}`;return [
+ {id:'RN-2026-003',kind:'修理の代替機',cat:'電気手術器',name:'電気メス（代替機）',maker:'東邦メディカル',model:'TE-300',sn:'TE3-L0091',for:'OR-ESU-002',contact:'中村',recv:ago(0,0,15),recvBy:'佐藤（看護師）',due:ago(0,0,3),loc:'OR-3',seen:`${ago(0,0,1)} 14:20`,seenBy:'鈴木（閲覧者）',st:'use',acc:['本体','電源コード','フットスイッチ','対極板ケーブル','ハンドピース ×2'],
+  hist:[{t:`${ago(0,0,1)} 14:20`,who:'鈴木（閲覧者）',act:'所在確認',detail:'OR-3'},{t:`${ago(0,0,8)} 10:05`,who:'田中（臨床工学技士）',act:'所在確認',detail:'OR-2 → OR-3'},{t:`${ago(0,0,15)} 16:30`,who:'佐藤（看護師）',act:'受取',detail:'付属品5点を確認 / 設置場所 OR-2'}]},
+ {id:'RN-2026-002',kind:'短期レンタル',cat:'ポンプ',name:'シリンジポンプ',maker:'中央医理化',model:'CS-60',sn:'CS6-R2210',for:'',contact:'小林',recv:ago(0,0,20),recvBy:'田中（臨床工学技士）',due:ago(0,0,-10),loc:'器材庫',seen:`${ago(0,0,9)} 09:10`,seenBy:'佐藤（看護師）',st:'use',acc:['本体','電源コード','ポールクランプ'],
+  hist:[{t:`${ago(0,0,9)} 09:10`,who:'佐藤（看護師）',act:'所在確認',detail:'器材庫'},{t:`${ago(0,0,20)} 13:00`,who:'田中（臨床工学技士）',act:'受取',detail:'付属品3点を確認 / 設置場所 OR-5'}]},
+ {id:'RN-2026-004',kind:'デモ機',cat:'内視鏡',name:'4K内視鏡カメラヘッド（デモ機）',maker:'光陽オプティクス',model:'KH-4K',sn:'KH4-D0007',for:'',contact:'森',recv:ago(0,0,2),recvBy:'田中（臨床工学技士）',due:ago(0,0,-7),loc:'OR-1',seen:t('08:40'),seenBy:'田中（臨床工学技士）',st:'use',acc:['カメラヘッド','カメラケーブル','滅菌トレイ','取扱説明書'],
+  hist:[{t:t('08:40'),who:'田中（臨床工学技士）',act:'所在確認',detail:'OR-1'},{t:`${ago(0,0,2)} 15:10`,who:'田中（臨床工学技士）',act:'受取',detail:'付属品4点を確認 / 設置場所 OR-1'}]},
+ {id:'RN-2026-001',kind:'修理の代替機',cat:'電気手術器',name:'超音波凝固切開装置（代替機）',maker:'北斗医科工業',model:'HS-Gen2',sn:'HG2-L0012',for:'OR-USS-001',contact:'石井',recv:ago(0,3,25),recvBy:'佐藤（看護師）',due:ago(0,3,5),loc:'',seen:'',seenBy:'',st:'done',acc:['本体','電源コード','フットスイッチ','ハンドピースケーブル'],
+  ret:{d:ago(0,3,6),by:'佐藤（看護師）',vrep:'北斗医科工業 石井',slip:'HK-55120',miss:''},
+  hist:[{t:`${ago(0,3,6)} 11:00`,who:'佐藤（看護師）',act:'返却',detail:'業者受取 北斗医科工業 石井 / 伝票 HK-55120'},{t:`${ago(0,3,25)} 10:20`,who:'佐藤（看護師）',act:'受取',detail:'付属品4点を確認 / 設置場所 OR-1'}]}]};
+const seed=()=>({eq:withReg([
+ {id:'OR-ESU-001',cat:'電気手術器',name:'電気メス',maker:'東邦メディカル',model:'TE-300',sn:'TE3-1840271',buy:ago(7,2),price:2480000,life:6,loc:'OR-1',st:'ok',ctr:'保守契約あり'},
+ {id:'OR-ESU-002',cat:'電気手術器',name:'電気メス',maker:'東邦メディカル',model:'TE-300',sn:'TE3-1840288',buy:ago(7,2),price:2480000,life:6,loc:'OR-2',st:'fix',ctr:'保守契約あり'},
+ {id:'OR-ESU-003',cat:'電気手術器',name:'電気メス',maker:'東邦メディカル',model:'TE-500',sn:'TE5-2210093',buy:ago(2,5),price:3150000,life:6,loc:'OR-3',st:'ok',ctr:'保守契約あり'},
+ {id:'OR-USS-001',cat:'電気手術器',name:'超音波凝固切開装置',maker:'北斗医科工業',model:'HS-Gen2',sn:'HG2-00731',buy:ago(4,1),price:4200000,life:6,loc:'器材庫',st:'ok',ctr:'スポット対応'},
+ {id:'OR-ENDO-001',cat:'内視鏡',name:'内視鏡システム（腹腔鏡）',maker:'光陽オプティクス',model:'KV-190',sn:'KV19-50318',buy:ago(5,8),price:18600000,life:6,loc:'OR-1',st:'ok',ctr:'フルメンテナンス'},
+ {id:'OR-ENDO-002',cat:'内視鏡',name:'内視鏡システム（腹腔鏡）',maker:'光陽オプティクス',model:'KV-290',sn:'KV29-10044',buy:ago(1,3),price:21300000,life:6,loc:'OR-4',st:'chk',ctr:'フルメンテナンス'},
+ {id:'OR-ANE-001',cat:'麻酔器',name:'麻酔器',maker:'三和エアメディカル',model:'SA-7',sn:'SA7-90112',buy:ago(9,0,40),price:6800000,life:7,loc:'OR-1',st:'ok',ctr:'保守契約あり'},
+ {id:'OR-ANE-003',cat:'麻酔器',name:'麻酔器',maker:'三和エアメディカル',model:'SA-9',sn:'SA9-20457',buy:ago(3,6),price:7900000,life:7,loc:'OR-3',st:'ok',ctr:'保守契約あり'},
+ {id:'OR-PMP-011',cat:'ポンプ',name:'シリンジポンプ',maker:'中央医理化',model:'CS-50',sn:'CS5-771203',buy:ago(8,4),price:310000,life:6,loc:'OR-2',st:'ret',ctr:'なし'},
+ {id:'OR-PMP-012',cat:'ポンプ',name:'輸液ポンプ',maker:'中央医理化',model:'CI-80',sn:'CI8-330918',buy:ago(2,0,20),price:380000,life:6,loc:'OR-5',st:'ok',ctr:'なし'},
+ {id:'OR-LGT-002',cat:'無影灯',name:'無影灯（LED）',maker:'明光医機',model:'ML-LED8',sn:'ML8-04412',buy:ago(10,2),price:5200000,life:8,loc:'OR-2',st:'ok',ctr:'スポット対応'},
+ {id:'OR-TBL-003',cat:'手術台',name:'電動手術台',maker:'明光医機',model:'MT-70',sn:'MT7-11873',buy:ago(6,9),price:9400000,life:8,loc:'OR-3',st:'ok',ctr:'保守契約あり'}]),
+ rp:[
+ {eq:'OR-ESU-002',d:ago(0,0,4),k:'修理',txt:'出力低下エラー（E-12）。メーカー点検に送付中',v:'東邦メディカル',c:0,by:'佐藤'},
+ {eq:'OR-ESU-002',d:ago(1,2),k:'修理',txt:'フットスイッチ断線のため交換',v:'東邦メディカル',c:48000,by:'田中'},
+ {eq:'OR-ESU-001',d:ago(0,5),k:'点検',txt:'定期点検（年1回）異常なし',v:'東邦メディカル',c:0,by:'田中'},
+ {eq:'OR-ENDO-001',d:ago(0,2,10),k:'修理',txt:'カメラヘッドのケーブル被覆破れ。ヘッド交換',v:'光陽オプティクス',c:0,by:'鈴木'},
+ {eq:'OR-ENDO-001',d:ago(1,7),k:'部品交換',txt:'光源ランプ交換（使用時間 2,000h 到達）',v:'光陽オプティクス',c:0,by:'田中'},
+ {eq:'OR-ENDO-002',d:ago(0,0,1),k:'点検',txt:'納入1年点検の予定。業者来院待ち',v:'光陽オプティクス',c:0,by:'佐藤'},
+ {eq:'OR-ANE-001',d:ago(0,1,3),k:'部品交換',txt:'流量計のガラス管ひび。部品交換',v:'三和エアメディカル',c:126000,by:'田中'},
+ {eq:'OR-ANE-001',d:ago(0,7),k:'点検',txt:'半年点検 リークテスト合格',v:'三和エアメディカル',c:0,by:'田中'},
+ {eq:'OR-USS-001',d:ago(0,3,12),k:'修理',txt:'ハンドピース認識不良。ジェネレーター基板交換',v:'北斗医科工業',c:385000,by:'高橋'},
+ {eq:'OR-PMP-011',d:ago(0,1,20),k:'修理',txt:'閉塞アラームが鳴らない。部品供給終了のため修理不可',v:'中央医理化',c:15000,by:'田中'},
+ {eq:'OR-LGT-002',d:ago(0,9),k:'修理',txt:'アーム固定不良。ブレーキ調整',v:'明光医機',c:62000,by:'鈴木'},
+ {eq:'OR-TBL-003',d:ago(0,4,6),k:'修理',txt:'リモコンで背板が動かない。リモコン交換',v:'明光医機',c:91000,by:''}],
+ rn:RNSEED(),rep:[
+ {id:'R2',eq:'OR-ANE-003',t:`${ago(0)} 08:12`,txt:'APLバルブ（圧調整弁）の回転が固い。使用は継続中',by:'鈴木',st:'open'},
+ {id:'R1',eq:'OR-LGT-002',t:`${ago(0,0,2)} 16:40`,txt:'ライトの一部が時々点滅する',by:'',st:'open'}],
+ log:[
+ {t:`${ago(0)} 08:12`,who:'鈴木（閲覧者）',act:'不具合報告',eq:'OR-ANE-003',detail:'APLバルブ（圧調整弁）の回転が固い。使用は継続中'},
+ {t:`${ago(0,0,1)} 09:05`,who:'田中（臨床工学技士）',act:'状態を変更',eq:'OR-ENDO-002',detail:'使用可 → 点検待ち'},
+ {t:`${ago(0,0,1)} 09:03`,who:'田中（臨床工学技士）',act:'ログイン',eq:'',detail:''},
+ {t:`${ago(0,0,2)} 16:40`,who:'',act:'不具合報告',eq:'OR-LGT-002',detail:'ライトの一部が時々点滅する'},
+ {t:`${ago(0,0,4)} 15:02`,who:'佐藤（看護師）',act:'状態を変更',eq:'OR-ESU-002',detail:'使用可 → 修理中'},
+ {t:`${ago(0,0,4)} 15:00`,who:'佐藤（看護師）',act:'修理・点検を記録',eq:'OR-ESU-002',detail:'修理：出力低下エラー（E-12）。メーカー点検に送付中'},
+ {t:`${ago(0,0,4)} 14:58`,who:'佐藤（看護師）',act:'ログイン',eq:'',detail:''},
+ {t:`${ago(0,1,3)} 11:20`,who:'田中（臨床工学技士）',act:'修理・点検を記録',eq:'OR-ANE-001',detail:'部品交換：流量計のガラス管ひび。部品交換'}]});
+
+const KEY='orEquipLedgerDemo.v1';
+let theme='light';try{theme=localStorage.getItem('orEquipTheme')||'light'}catch(e){}
+const applyTheme=()=>{document.documentElement.dataset.theme=theme};applyTheme();
+let db=null;
+const IDB={open(){return new Promise((ok,ng)=>{const r=indexedDB.open('orEquipApp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)})},
+ async get(k){const d=await IDB.open();return new Promise((ok,ng)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)})},
+ async set(k,v){const d=await IDB.open();return new Promise((ok,ng)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ng(t.error)})}};
+const fixDb=()=>{if(!db||!Array.isArray(db.eq))db=seed();if(!Array.isArray(db.rep))db.rep=seed().rep;if(!Array.isArray(db.log))db.log=seed().log;if(!Array.isArray(db.rn))db.rn=RNSEED();if(!db.meta)db.meta={}};
+const save=()=>{const j=JSON.stringify(db);IDB.set(KEY,j).catch(()=>{});try{localStorage.setItem(KEY,j)}catch(e){}};
+
+let cur='home',selId=null,q='',fc='',fs='',sortK='id';
+const toast=(t,k='check')=>{const e=$('toast');e.innerHTML=ic(k)+'<span></span>';e.lastChild.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
+const stTag=s=>{const x=ST[s]||ST.ok;return `<span class="tag ${x[1]}">${ic(x[2])}${x[0]}</span>`};
+const lifeBar=e=>{const a=age(e.buy),r=Math.min(1,a/e.life);return `<div class="life ${a>e.life?'over':''}"><span class="mono">${a.toFixed(1)}年</span> <span class="note">/ ${e.life}年</span><i><b style="width:${r*100}%"></b></i></div>`};
+const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['labels','ラベル','scan'],['new','新規登録','plus']];
+const AV=new Set(['labels','log','new','rnnew']);
+const ROLES=['看護師','臨床工学技士'],PIN='1234';
+let me=null,editing=false,repOpen=false,pendRep=null,fails=0,lockUntil=0,idleT=0,lq='',la='';
+const isA=()=>!!me;
+const IDLE=5*60*1000;
+const stamp=()=>{const d=new Date();return `${ds(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const logx=(act,eq,detail,who)=>{db.log.unshift({t:stamp(),who:who||(me?me.role+'（管理者）':'不明'),act,eq:eq||'',detail:detail||''})};
+const modebar=()=>me?`<div class="modebar"><span class="mode a" title="5分間操作がないと自動でログアウトします">${ic('shield')}管理者モード：${esc(me.role)}</span><button class="ghost" id="logout">${ic('out')}ログアウト</button>${camBtn()}</div>`:`<div class="modebar"><span class="mode v">${ic('eye')}閲覧モード</span><button class="ghost" id="login">${ic('lock')}管理者ログイン</button>${camBtn()}</div>`;
+const camBtn=()=>`<button class="pri" id="camopen" style="min-height:38px;padding:4px 14px;font-size:14px">${ic('scan')}カメラで読み取る</button>`;
+function armIdle(){clearTimeout(idleT);if(me)idleT=setTimeout(()=>logout(true),IDLE)}
+function logout(auto){if(!me)return;logx(auto?'自動ログアウト':'ログアウト');save();me=null;editing=false;pendRep=null;clearTimeout(idleT);if(AV.has(cur))location.hash='home';render();toast(auto?'一定時間操作がなかったため、閲覧モードに戻りました':'ログアウトしました。閲覧モードです','lock')}
+function showLogin(){const o=$('ov');o.innerHTML=`<form class="dlg" id="pinf" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">${ic('lock')}管理者ログイン</h2><p class="note" style="margin:0">職種を選び、共用のPIN（4桁）を入力してください。</p><div class="seg" role="radiogroup" aria-label="職種">${ROLES.map((r,i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span>${r}</span></label>`).join('')}</div><input id="pin" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"><div class="err" id="perr" role="alert"></div><div class="row"><button class="pri" style="flex:1;justify-content:center">ログイン</button><button type="button" id="pcancel">キャンセル</button></div><p class="note" style="margin:14px 0 0">デモ用PIN：1234（共用）</p></form>`;o.classList.add('on');setTimeout(()=>$('pin')?.focus(),0)}
+let nmCb=null;
+const WHO=(n)=>n?`${n}（${me?me.role:'閲覧者'}）`:'';
+const NM=(l,ph)=>`<label class="w nmf">${ic('user')}${l} <span class="req">*</span><input name="who" required autocomplete="off" placeholder="${ph||'氏名を入力'}"></label>`;
+const un=v=>v?esc(v):'<span class="unk">不明</span>';
+function askName(title,desc,cb,extra=''){nmCb=cb;const o=$('ov');o.innerHTML=`<form class="dlg" id="nmf" role="dialog" aria-modal="true" aria-labelledby="nt"><h2 id="nt">${ic('user')}${esc(title)}</h2><p class="note" style="margin:0">${esc(desc)}</p>${extra}<label style="margin-top:14px;display:block">担当者名 <span class="req">*</span><input name="nm" required autocomplete="off" placeholder="氏名を入力"></label><div class="row" style="margin-top:14px"><button class="pri" style="flex:1;justify-content:center">${ic('check')}確定</button><button type="button" id="pcancel">キャンセル</button></div></form>`;o.classList.add('on');setTimeout(()=>o.querySelector('input[name=nm]')?.focus(),0)}
+const closeLogin=()=>{$('ov').classList.remove('on');$('ov').innerHTML=''};
+function repCard(){const L=db.rep.filter(r=>r.st==='open');if(!L.length)return '';return `<div class="card" style="margin-bottom:18px"><h3>${ic('flag')}未対応の不具合報告 <span class="tag a">${L.length}件</span></h3><ul class="mini">${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div><span class="note mono">${esc(r.t.slice(5))}</span></li>`}).join('')}</ul></div>`}
+function vLog(){
+ const acts=[...new Set(db.log.map(x=>x.act))];
+ const L=db.log.filter(x=>(!la||x.act===la)&&(!lq||[x.who||'不明',x.act,x.eq,x.detail].join(' ').toLowerCase().includes(lq.toLowerCase())));
+ return `<div class="hd"><div><h1>変更履歴</h1><p class="lead">登録・修正・状態変更・記録・不具合報告・ログインを自動で記録しています。管理者だけが閲覧でき、記録の削除や修正はできません。</p></div></div>
+ <div class="tools"><div class="sch">${ic('search')}<input id="lq" type="search" placeholder="担当者・機器・内容で検索" value="${esc(lq)}" aria-label="変更履歴を検索"></div>
+ <select id="la" aria-label="操作の種類"><option value="">すべての操作</option>${acts.map(a=>`<option ${a===la?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+ <div class="pnl tw"><table><thead><tr><th>日時</th><th>担当者</th><th>操作</th><th class="hide-s">機器</th><th>内容</th></tr></thead><tbody>
+ ${L.map(x=>`<tr class="${x.eq?'rw':''}" ${x.eq?`data-id="${esc(x.eq)}" tabindex="0"`:''}><td class="mono">${esc(x.t)}</td><td>${un(x.who)}</td><td><span class="tag ${/報告/.test(x.act)?'a':/ログ/.test(x.act)?'':'b'}">${esc(x.act)}</span></td><td class="hide-s mono">${esc(x.eq||'—')}</td><td>${esc(x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">該当する記録はありません</td></tr>'}
+ </tbody></table></div>`;
+}
+
+const BASE='https://claude.ai/artifact/KHoGBcrPSR8NqTfTRmkdoy';
+const PFX={'電気手術器':'ESU','内視鏡':'ENDO','麻酔器':'ANE','ポンプ':'PMP','無影灯':'LGT','手術台':'TBL','その他':'OTH'};
+const nextId=c=>{const p=`OR-${PFX[c]||'OTH'}-`;const n=Math.max(0,...db.eq.filter(x=>x.id.startsWith(p)).map(x=>parseInt(x.id.slice(p.length),10)||0))+1;return p+String(n).padStart(3,'0')};
+const label=(e,inl)=>`<div class="lbl${inl?' in':''}" data-id="${esc(e.id)}"${inl?'':' tabindex="0"'}><div class="qr" data-qr="${esc(e.id)}"></div><div><div class="lt"><b>${esc(e.id)}</b><small>${esc(e.name)}</small></div><svg class="bc" data-bc="${esc(e.id)}" role="img" aria-label="バーコード ${esc(e.id)}"></svg><small>S/N ${esc(e.sn)} · 購入 ${jd(e.buy)} · ${e.price?yen(e.price):'価格未登録'}</small></div></div>`;
+function paint(){
+ if(window.JsBarcode)document.querySelectorAll('svg[data-bc]').forEach(s=>{try{JsBarcode(s,s.dataset.bc,{format:'CODE128',displayValue:false,height:60,margin:0,width:2,background:'#ffffff',lineColor:'#14181f'});s.setAttribute('preserveAspectRatio','none')}catch(x){}});
+ if(window.qrcode)document.querySelectorAll('[data-qr]').forEach(el=>{try{const q=qrcode(0,'L');q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){}});
+}
+function scan(v){
+ v=String(v||'').trim().toUpperCase();const m=v.match(/OR-[A-Z]+-\d{3,}|RN-\d{4}-\d{3,}/);const id=m?m[0]:v;
+ const e=db.eq.find(x=>x.id===id)||db.rn.find(x=>x.id===id);
+ if(!e){toast(`登録されていないコードです: ${v.slice(0,32)}`,'alert');return false}
+ selId=id;editing=false;repOpen=false;pendRep=null;rnRet=false;rnEdit=false;render();toast(`読み取り: ${id} ${e.name}（${isA()?'管理者モード':'閲覧モード'}）`,'scan');return true;
+}
+function vLabels(){
+ return `<div class="hd"><div><h1>バーコードラベル</h1><p class="lead">機器に貼るラベルの見本です。バーコード（Code128）はバーコードリーダー用、QRコードはスマホ・タブレットのカメラ用です。</p></div></div>
+ <div class="lbls">${db.eq.map(e=>label(e)).join('')}</div>
+ ${db.rn.some(r=>r.st!=='done')?`<h2>${ic('truck')}代替機・レンタル品の仮タグ（貸出中）</h2><p class="note">業者の機器なので、吊り下げタグやケースに入れて取り付けます。返却時に回収します。</p><div class="lbls">${db.rn.filter(r=>r.st!=='done').map(r=>rlabel(r)).join('')}</div>`:''}
+ <p class="note">ラベルを押すと、その機器の詳細が開きます。</p>`;
+}
+let per=6;
+function vHome(){
+ const thisFy=fy(ds(now));
+ const cost=db.rp.filter(r=>fy(r.d)===thisFy).reduce((a,r)=>a+ +r.c,0);
+ const overL=db.eq.filter(e=>age(e.buy)>e.life&&e.st!=='ret').sort((a,b)=>age(b.buy)/b.life-age(a.buy)/a.life);
+ const seg=[['ok','使用可','var(--cy)'],['chk','点検待ち','var(--bl)'],['fix','修理中','var(--in)'],['ret','廃棄予定','var(--gy)']].map(x=>[...x,db.eq.filter(e=>e.st===x[0]).length]);
+ const tot=db.eq.length||1,C=2*Math.PI*42;let off=0;
+ const arcs=seg.filter(x=>x[3]).map(x=>{const L=x[3]/tot*C,g=seg.filter(y=>y[3]).length>1?3:0;const h=`<circle cx="60" cy="60" r="42" fill="none" stroke="${x[2]}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${Math.max(.1,L-g)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return h}).join('');
+ const ms=[];for(let i=per-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push([d.getFullYear(),d.getMonth()])}
+ const mc=ms.map(([y,m])=>db.rp.filter(r=>{const d=pd(r.d);return d.getFullYear()===y&&d.getMonth()===m}));
+ const mx=Math.max(4,...mc.map(x=>x.length)),top=Math.ceil(mx/4)*4;
+ const recent=[...db.rp].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
+ return `<div class="hd"><div><h1>ダッシュボード</h1><p class="lead">手術室の医療機器 ${db.eq.length}台の状態と修理の動き</p></div>
+ <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="バーコードを読み取る / 管理番号を入力" autocomplete="off" aria-label="バーコード読み取り"></form>
+ ${isA()?`<button class="pri" data-go="new">${ic('plus')}機器を登録</button>`:''}</div>
+ <h2 style="margin-bottom:10px">概要</h2>
+ <div class="kp">
+  <div class="k"><div class="ib">${ic('box')}登録機器</div><b>${db.eq.length}<small> 台</small></b></div>
+  <div class="k r"><div class="ib">${ic('wrench')}修理中</div><b>${db.eq.filter(e=>e.st==='fix').length}<small> 台</small></b></div>
+  <div class="k a"><div class="ib">${ic('clock')}耐用年数を超過</div><b>${overL.length}<small> 台</small></b></div>
+  <div class="k"><div class="ib">${ic('yen')}今年度の修理費</div><b>${yen(cost)}</b></div>
+ </div>
+ ${isA()?bkCard():''}
+ ${isA()?repCard():''}
+ ${rnCard()}
+ <div class="cards">
+  <div class="card"><h3>${ic('pie')}機器の状態</h3><div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="機器の状態の内訳"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--pn)" stroke-width="11"/>${arcs}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="500" fill="var(--ink)">${db.eq.length}</text><text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--sub)">台</text></svg>
+  <ul class="lg">${seg.map(x=>`<li><i style="background:${x[2]}"></i>${x[1]}<b>${x[3]}台</b></li>`).join('')}</ul></div></div>
+  <div class="card"><h3>${ic('chart')}月別の修理・点検件数<select id="per" aria-label="期間" style="margin-left:auto;width:auto;min-height:36px;padding:4px 10px;font-size:14px"><option value="6">直近 6か月</option><option value="12" ${per===12?'selected':''}>直近 12か月</option></select></h3><div class="bars">${[0,1,2,3,4].map(i=>`<div class="gl" style="bottom:calc(26px + (100% - 34px)*${i/4})"><span>${top/4*i}</span></div>`).join('')}
+  <div class="plot">${mc.map((x,i)=>`<div class="col ${i===mc.length-1?'now':''}"><i style="height:${x.length/top*(100)}%"></i>${x.length?`<span style="bottom:calc(${x.length/top*100}% + 4px)">${x.length}</span>`:''}<em>${ms[i][1]+1}月</em></div>`).join('')}</div></div></div>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>${ic('wrench')}最近の修理・点検</h3><ul class="mini">${recent.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div>${kTag(r.k)}<span class="note mono">${jd(r.d).slice(5)}</span></li>`}).join('')}</ul></div>
+  <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>
+ </div>
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
+}
+
+function vList(){
+ const thisFy=fy(ds(now));
+ const cost=db.rp.filter(r=>fy(r.d)===thisFy).reduce((a,r)=>a+ +r.c,0);
+ const over=db.eq.filter(e=>age(e.buy)>e.life&&e.st!=='ret').length;
+ let L=db.eq.filter(e=>(!fc||e.cat===fc)&&(!fs||e.st===fs)&&(!q||[e.id,e.name,e.maker,e.model,e.sn,e.loc].join(' ').toLowerCase().includes(q.toLowerCase())));
+ L=[...L].sort((a,b)=>sortK==='buy'?a.buy.localeCompare(b.buy):sortK==='rp'?db.rp.filter(r=>r.eq===b.id).length-db.rp.filter(r=>r.eq===a.id).length:a.id.localeCompare(b.id));
+ return `<div class="hd"><div><h1>機器台帳</h1><p class="lead">機器を選ぶと、購入情報と修理・点検の履歴が開きます。</p></div>${isA()?`<button id="csv">${ic('copy')}一覧をコピー（Excel用）</button>`:''}${isA()?`<button class="pri" data-go="new">${ic('plus')}機器を登録</button>`:''}</div>
+ <div class="tools">
+  <div class="sch">${ic('search')}<input id="q" type="search" placeholder="機器名・シリアル・メーカー・場所で検索" value="${esc(q)}" aria-label="検索"><kbd>/</kbd></div>
+  <select id="fc" aria-label="分類"><option value="">すべての分類</option>${Object.keys(CAT).map(c=>`<option ${c===fc?'selected':''}>${c}</option>`).join('')}</select>
+  <select id="fs" aria-label="状態"><option value="">すべての状態</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===fs?'selected':''}>${v[0]}</option>`).join('')}</select>
+  <select id="sk" aria-label="並び順"><option value="id">管理番号順</option><option value="buy" ${sortK==='buy'?'selected':''}>購入日が古い順</option><option value="rp" ${sortK==='rp'?'selected':''}>修理回数が多い順</option></select>
+ </div>
+ <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-m">メーカー / 型式</th><th>シリアル番号</th><th class="hide-s">購入日</th><th class="hide-s">経過 / 耐用</th><th class="hide-m">場所</th><th>状態</th></tr></thead><tbody>
+ ${L.map(e=>`<tr class="rw ${e.id===selId?'sel':''}" data-id="${esc(e.id)}" tabindex="0"><td><div class="eqn"><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div><div><b>${esc(e.name)}</b><span class="sm mono">${esc(e.id)}</span></div></div></td><td class="hide-m">${esc(e.maker)}<span class="sm">${esc(e.model)}</span></td><td class="mono">${esc(e.sn)}</td><td class="hide-s mono">${jd(e.buy)}</td><td class="hide-s">${lifeBar(e)}</td><td class="hide-m">${esc(e.loc)}</td><td>${stTag(e.st)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">条件に合う機器はありません</td></tr>`}
+ </tbody></table></div>
+ <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
+}
+
+function vRepair(){
+ const yrs=[...new Set(db.rp.map(r=>fy(r.d)))].sort().reverse();
+ const L=[...db.rp].sort((a,b)=>b.d.localeCompare(a.d));
+ const by={};db.rp.forEach(r=>{by[r.eq]=(by[r.eq]||0)+ +r.c});
+ const top=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);const mx=top[0]?top[0][1]:1;
+ return `<div class="hd"><div><h1>修理・点検履歴</h1><p class="lead">全機器の記録を新しい順に表示。行を押すとその機器の詳細が開きます。</p></div></div>
+ <div class="pnl" style="padding:16px;margin-bottom:16px"><h2>${ic('chart')}修理費の多い機器（累計）</h2>
+ ${top.map(([id,c])=>{const e=db.eq.find(x=>x.id===id);return `<div class="cost"><span>${esc(e?e.name:id)}<span class="sm mono">${esc(id)}</span></span><i style="width:${c/mx*100}%"></i><b class="mono">${yen(c)}</b></div>`}).join('')}
+ <p class="note" style="margin:6px 0 0">年度別の修理費：${yrs.map(y=>`${y}年度 ${yen(db.rp.filter(r=>fy(r.d)===y).reduce((a,r)=>a+ +r.c,0))}`).join(' ／ ')}</p></div>
+ <div class="pnl tw"><table><thead><tr><th>日付</th><th>機器</th><th>種別</th><th>内容</th><th class="hide-m">業者</th><th class="hide-m">記録者</th><th class="hide-s">費用</th></tr></thead><tbody>
+ ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
+ </tbody></table></div>`;
+}
+const kTag=k=>`<span class="tag ${k==='修理'?'r':k==='点検'?'b':''}">${ic(k==='修理'?'wrench':k==='点検'?'check':'box')}${esc(k)}</span>`;
+
+function vNew(){
+ return `<div class="hd"><div><h1>機器を登録</h1><p class="lead">銘板を見ながら入力。管理番号とバーコードは登録時に自動で作成されます。<span class="req">*</span> は必須です。</p></div></div>
+ <form class="pnl form" id="nf"><div class="fg">
+ <label>分類<select name="cat" id="ncat">${Object.keys(CAT).map(c=>`<option>${c}</option>`).join('')}</select></label>
+ <label>管理番号（自動で割り当て）<input id="nid" name="id" readonly value="${nextId('電気手術器')}" style="background:var(--pn2);font-weight:500;letter-spacing:.03em"></label>
+ <label class="w">機器名 <span class="req">*</span><input name="name" required placeholder="電気メス"></label>
+ <label>メーカー<input name="maker" placeholder="東邦メディカル"></label>
+ <label>型式<input name="model" placeholder="TE-500"></label>
+ <label>シリアル番号 <span class="req">*</span><input name="sn" required placeholder="TE5-2210xxx"></label>
+ <label>購入日 <span class="req">*</span><input name="buy" type="date" required></label>
+ <label>購入価格（円）<input name="price" type="number" min="0" step="1000" inputmode="numeric"></label>
+ <label>耐用年数（年）<input name="life" type="number" min="1" max="30" value="6" inputmode="numeric"></label>
+ <label>設置場所<input name="loc" placeholder="OR-1 / 器材庫"></label>
+ <label>保守契約<select name="ctr"><option>保守契約あり</option><option>フルメンテナンス</option><option>スポット対応</option><option>なし</option></select></label>
+ ${NM('登録者名')}
+ </div><div class="row" style="margin-top:16px"><button class="pri">${ic('check')}登録してバーコードを作成</button><button type="button" data-go="list">キャンセル</button></div></form>`;
+}
+
+function drawer(){
+ const d=$('dr');if(selId&&selId.startsWith('RN-')){drawerRn(d);return}const e=db.eq.find(x=>x.id===selId);
+ if(!e){d.classList.remove('on');return}
+ const rs=db.rp.filter(r=>r.eq===e.id).sort((a,b)=>b.d.localeCompare(a.d));
+ const tc=rs.reduce((a,r)=>a+ +r.c,0);
+ const reps=db.rep.filter(r=>r.eq===e.id&&r.st==='open');
+ const elog=db.log.filter(x=>x.eq===e.id).slice(0,8);
+ const f=(k,l,v)=>`<div><dt>${ic(k)}${l}</dt><dd>${v}</dd></div>`;
+ d.innerHTML=`<div class="drh"><div><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div></div><div><h2 style="margin:0;font-size:20px">${esc(e.name)}</h2><span class="note mono">${esc(e.id)} · ${esc(e.cat)} ${esc((CAT[e.cat]||[])[1]||'')}</span></div><button class="ic" id="cls" aria-label="閉じる">${ic('x')}</button></div>
+ <div class="drb">
+ <div class="row" style="margin-bottom:12px">${stTag(e.st)}${isA()?`<select id="est" aria-label="状態を変更" style="width:auto;min-height:36px;padding:4px 10px">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===e.st?'selected':''}>状態: ${v[0]}</option>`).join('')}</select>`:''}</div>
+ ${isA()?'':`<div class="lockn">${ic('lock')}閲覧モードです。情報の変更は管理者が行います。</div>`}
+ ${reps.length?`<p class="sec">${ic('flag')}未対応の不具合報告（${reps.length}件）</p>${reps.map(r=>`<div class="rep"><span class="note mono">${esc(r.t)} · 報告: ${un(r.by)}</span><p>${esc(r.txt)}</p>${isA()?`<div class="row"><button class="ghost" data-rr="${esc(r.id)}">${ic('wrench')}修理記録に転記</button><button class="ghost" data-rd="${esc(r.id)}">${ic('check')}対応済みにする</button></div>`:''}</div>`).join('')}`:''}
+ ${isA()?'':(repOpen?`<form class="box" id="repf"><div class="fg"><label class="w">気付いた症状 <span class="req">*</span><textarea name="txt" required placeholder="例：電源が入らない、異音がする、表示が消える"></textarea></label>${NM('報告者名')}</div><div class="row" style="margin-top:12px"><button class="pri">${ic('flag')}管理者に報告</button><button type="button" id="repcancel">キャンセル</button></div></form>`:`<div class="row" style="margin-bottom:18px"><button class="pri" id="repopen">${ic('flag')}不具合を報告</button></div>`)}
+ ${isA()?`<p class="sec">${ic('scan')}バーコードラベル</p><div class="lbw">${label(e,1)}</div>`:''}
+ ${(()=>{const L=db.rn.filter(r=>r.for===e.id&&r.st!=='done');return L.length?`<p class="sec">${ic('truck')}この機器の代替機</p><ul class="mini rnmini" style="margin-bottom:16px">${L.map(rnLi).join('')}</ul>`:(isA()&&(e.st==='fix'||rs[0]?.alt==='あり')?`<div class="row" style="margin-bottom:16px"><button class="ghost" data-rnfor="${esc(e.id)}">${ic('truck')}この機器の代替機を受け取る</button></div>`:'')})()}
+ <div class="shd"><p class="sec">${ic('box')}基本情報</p>${isA()&&!editing?`<button class="ghost" id="edit">${ic('edit')}情報を修正</button>`:''}</div>
+ ${editing?`<form class="box" id="ef"><div class="fg">
+  <label class="w">機器名<input name="name" required value="${esc(e.name)}"></label>
+  <label>メーカー<input name="maker" value="${esc(e.maker||'')}"></label>
+  <label>型式<input name="model" value="${esc(e.model||'')}"></label>
+  <label>シリアル番号<input name="sn" required value="${esc(e.sn)}"></label>
+  <label>設置場所<input name="loc" value="${esc(e.loc||'')}"></label>
+  <label>購入日<input name="buy" type="date" required value="${esc(e.buy)}"></label>
+  <label>購入価格（円）<input name="price" type="number" min="0" step="1000" inputmode="numeric" value="${e.price||''}"></label>
+  <label>耐用年数（年）<input name="life" type="number" min="1" max="30" inputmode="numeric" value="${e.life}"></label>
+  <label>保守契約<select name="ctr">${['保守契約あり','フルメンテナンス','スポット対応','なし'].map(c=>`<option ${c===e.ctr?'selected':''}>${c}</option>`).join('')}</select></label>
+  ${NM('修正者名')}
+ </div><div class="row" style="margin-top:12px"><button class="pri">${ic('check')}保存</button><button type="button" id="ecancel">キャンセル</button></div></form>`:`<dl class="dl">${f('fac','メーカー',esc(e.maker||'—'))}${f('hash','型式',esc(e.model||'—'))}${f('hash','シリアル番号',`<span class="mono">${esc(e.sn)}</span>`)}${f('pin','設置場所',esc(e.loc||'—'))}${f('cal','購入日',`<span class="mono">${jd(e.buy)}</span>`)}${f('yen','購入価格',`<span class="mono">${e.price?yen(e.price):'—'}</span>`)}${f('clock','経過 / 耐用年数',lifeBar(e))}${f('shield','保守契約',esc(e.ctr||'—'))}${f('user','登録者',`${un(e.regBy)}${e.regAt?`<span class="sm mono">${esc(e.regAt)}</span>`:''}`)}${f('edit','最終更新',e.updBy||e.updAt?`${un(e.updBy)}<span class="sm mono">${esc(e.updAt||'')}</span>`:'—')}</dl>`}
+ <h2>${ic('wrench')}修理・点検履歴 <span class="note" style="font-weight:400">${rs.length}件 · 費用計 ${yen(tc)}</span></h2>
+ ${isA()?`<form class="box" id="rf"><div class="fg">
+  <label>日付<input name="d" type="date" required value="${ds(now)}"></label>
+  <label>種別<select name="k"><option>修理</option><option>点検</option><option>部品交換</option></select></label>
+  <label class="w">内容<textarea name="txt" required placeholder="症状・対応内容"></textarea></label>
+  <label>業者<input name="v" value="${esc(e.maker||'')}"></label>
+  <label>費用（円）<input name="c" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label>
+  <label>代替品 <span class="req">*</span><select name="alt" required><option value="" selected disabled>選択してください</option><option>あり</option><option>なし</option></select></label>
+  ${NM('記録者名')}
+ </div><div class="row" style="margin-top:12px"><button class="pri">${ic('plus')}記録を追加</button></div></form>`:''}
+ <ul class="hist">${rs.map(r=>`<li><div class="ib ${r.k==='修理'?'r':r.k==='点検'?'b':''}">${ic(r.k==='修理'?'wrench':r.k==='点検'?'check':'box')}</div><div><div class="row" style="gap:8px"><b class="mono">${jd(r.d)}</b>${kTag(r.k)}<span class="note">${r.c?yen(r.c):''}</span>${r.alt?`<span class="tag">代替品${esc(r.alt)}</span>`:''}</div><p>${esc(r.txt)}</p><span class="note">${esc(r.v)} · 記録: ${un(r.by)}</span></div></li>`).join('')||'<li class="empty" style="display:block">まだ記録はありません</li>'}</ul>
+ ${isA()&&elog.length?`<details class="lg2"><summary>${ic('clock')} この機器の変更履歴（${elog.length}件）</summary><ul class="hist">${elog.map(x=>`<li><div class="ib">${ic('clock')}</div><div><b class="mono">${esc(x.t)}</b> <span class="note">${un(x.who)}</span><p>${esc(x.act)}${x.detail?'：'+esc(x.detail):''}</p></div></li>`).join('')}</ul></details>`:''}
+ </div>`;
+ d.classList.add('on');
+}
+
+const R={home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels:vLabels,log:vLog,new:vNew};
+const ACC={'電気手術器':['本体','電源コード','フットスイッチ','対極板ケーブル','ハンドピース'],'内視鏡':['カメラヘッド','ライトガイドケーブル','電源コード','取扱説明書'],'麻酔器':['本体','呼吸回路','ガスホース一式','電源コード'],'ポンプ':['本体','電源コード','ポールクランプ'],'無影灯':['本体','ハンドル','電源コード'],'手術台':['本体','リモコン','付属パッド一式'],'その他':['本体','電源コード','取扱説明書']};
+const KINDS=['修理の代替機','デモ機','短期レンタル','他部署からの借用'];
+const LOCS=['OR-1','OR-2','OR-3','OR-4','OR-5','OR-6','器材庫','ME室','回復室'];
+const RST={use:['貸出中','am'],wait:['返却待ち','am'],done:['返却済み','']};
+let rnRet=false,rnEdit=false,rsf='open';
+const addD=n=>{const d=new Date(now);d.setDate(d.getDate()+n);return ds(d)};
+const dTo=x=>Math.round((pd(x)-pd(ds(now)))/864e5);
+const nextRn=()=>{const y=now.getFullYear(),p=`RN-${y}-`;const n=Math.max(0,...db.rn.filter(x=>x.id.startsWith(p)).map(x=>parseInt(x.id.slice(p.length),10)||0))+1;return p+String(n).padStart(3,'0')};
+function rnWarn(r){if(r.st==='done')return [];const w=[];
+ if(r.due){const d=dTo(r.due);if(d<0)w.push(['over',`期限 ${-d}日超過`]);else if(d<=3)w.push(['soon',d?`返却まであと${d}日`:'今日が返却予定日'])}else w.push(['soon','返却予定日 未定']);
+ const sd=r.seen?-dTo(r.seen.slice(0,10)):99;if(sd>=7)w.push(['over',r.seen?`所在確認 ${sd}日なし`:'所在確認なし']);
+ if(r.st==='wait')w.push(['wait','返却待ち']);return w}
+const rnSev=r=>r.st==='done'?9:rnWarn(r).filter(x=>x[0]==='over').length?0:r.st==='wait'?1:rnWarn(r).length?2:3;
+const rtag=r=>{const x=RST[r.st]||RST.use;return `<span class="tag ${x[1]}">${ic(r.st==='done'?'check':'truck')}${x[0]}</span>`};
+const wtags=r=>rnWarn(r).filter(x=>x[0]!=='wait').map(x=>`<span class="tag ${x[0]==='over'?'am':''}">${ic(x[0]==='over'?'alert':'clock')}${esc(x[1])}</span>`).join('');
+const rnLi=r=>`<li data-id="${esc(r.id)}" tabindex="0" class="${rnWarn(r).some(x=>x[0]==='over')?'od':''}"><div><b style="font-weight:500">${esc(r.name)}</b> <span class="note mono">${esc(r.id)}</span><span class="sm">${ic('pin')}${esc(r.loc||'—')} · 最終確認 ${r.seen?esc(r.seen.slice(5))+' '+un(r.seenBy):'なし'}${r.for?` ／ ${esc(r.for)} の代わり`:` ／ ${esc(r.kind)}`}</span></div><span class="wt">${wtags(r)||rtag(r)}</span></li>`;
+function rnCard(){const L=db.rn.filter(r=>r.st!=='done').sort((a,b)=>rnSev(a)-rnSev(b));if(!L.length)return '';const n=L.filter(r=>rnSev(r)===0).length;
+ return `<div class="card" style="margin-bottom:18px"><h3>${ic('truck')}貸出中の代替機・レンタル品 <span class="tag">${L.length}台</span>${n?`<span class="tag am">${ic('alert')}要確認 ${n}台</span>`:''}<a href="#rental" class="ghost" style="margin-left:auto;font-size:14px">一覧へ</a></h3><ul class="mini rnmini">${L.map(rnLi).join('')}</ul></div>`}
+const rlabel=(r,inl)=>`<div class="lbl rn${inl?' in':''}" data-id="${esc(r.id)}"${inl?'':' tabindex="0"'}><div class="rh"><span>代替機・レンタル品</span><span>返却予定 ${r.due?jd(r.due).slice(5):'未定'}</span></div><div class="qr" data-qr="${esc(r.id)}"></div><div><div class="lt"><b>${esc(r.id)}</b><small>${esc(r.maker)}</small></div><svg class="bc" data-bc="${esc(r.id)}" role="img" aria-label="バーコード ${esc(r.id)}"></svg><small>${esc(r.name)}${r.for?' · '+esc(r.for)+' の代わり':''}</small></div></div>`;
+function vRental(){
+ const act=db.rn.filter(r=>r.st!=='done');
+ const L=db.rn.filter(r=>rsf==='all'||(rsf==='done'?r.st==='done':r.st!=='done')).sort((a,b)=>rnSev(a)-rnSev(b)||b.recv.localeCompare(a.recv));
+ const over=act.filter(r=>r.due&&dTo(r.due)<0).length,unseen=act.filter(r=>rnWarn(r).some(x=>/所在/.test(x[1]))).length;
+ return `<div class="hd"><div><h1>代替機・レンタル品</h1><p class="lead">業者から借りている機器を、受け取りから返却まで1台ずつ管理します。仮タグを読み取ると、置き場所を記録できます。</p></div>
+ ${isA()?`<button class="pri" data-go="rnnew">${ic('truck')}代替機を受け取る</button>`:''}</div>
+ <div class="kp">
+  <div class="k"><div class="ib">${ic('truck')}貸出中</div><b>${act.length}<small> 台</small></b></div>
+  <div class="k a2"><div class="ib">${ic('alert')}返却期限を超過</div><b>${over}<small> 台</small></b></div>
+  <div class="k a2"><div class="ib">${ic('pin')}7日以上 所在確認なし</div><b>${unseen}<small> 台</small></b></div>
+  <div class="k"><div class="ib">${ic('ret')}返却待ち</div><b>${act.filter(r=>r.st==='wait').length}<small> 台</small></b></div>
+ </div>
+ <div class="tools"><select id="rsf" aria-label="表示する範囲" style="max-width:240px"><option value="open">貸出中（返却待ちを含む）</option><option value="done" ${rsf==='done'?'selected':''}>返却済み</option><option value="all" ${rsf==='all'?'selected':''}>すべて</option></select></div>
+ <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-s">種別 / 代わり</th><th class="hide-m">業者</th><th>場所・最終確認</th><th>返却予定</th><th class="hide-s">状態</th></tr></thead><tbody>
+ ${L.map(r=>`<tr class="rw ${rnSev(r)===0?'odr':''}" data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.name)}</b><span class="sm mono">${esc(r.id)}</span></td><td class="hide-s">${esc(r.kind)}${r.for?`<span class="sm mono">${esc(r.for)} の代わり</span>`:''}</td><td class="hide-m">${esc(r.maker)}${r.contact?`<span class="sm">担当 ${esc(r.contact)}</span>`:''}</td><td>${r.st==='done'?'—':`${esc(r.loc||'—')}<span class="sm">${r.seen?esc(r.seen.slice(5))+' · '+un(r.seenBy):'確認なし'}</span>`}</td><td class="mono">${r.st==='done'?`返却 ${jd(r.ret?.d).slice(5)}`:(r.due?jd(r.due).slice(5):'未定')}${wtags(r)?`<span class="sm">${wtags(r)}</span>`:''}</td><td class="hide-s">${rtag(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する代替機はありません</td></tr>'}
+ </tbody></table></div>`;
+}
+function vRnNew(){
+ const fx=db.eq.filter(e=>e.st==='fix'),ot=db.eq.filter(e=>e.st!=='fix');const pre=db.eq.find(x=>x.id===rnFor);const cat=pre?pre.cat:'電気手術器';
+ const opt=e=>`<option value="${esc(e.id)}" ${pre&&pre.id===e.id?'selected':''}>${esc(e.id)} ${esc(e.name)}${e.st==='fix'?'（修理中）':''}</option>`;
+ return `<div class="hd"><div><h1>代替機を受け取る</h1><p class="lead">業者から届いたら、その場で登録します。管理番号（RN-年-連番）と仮タグが自動で作られます。</p></div></div>
+ <form class="pnl" id="rnf" style="padding:20px"><div class="fg">
+  <label>種別<select name="kind">${KINDS.map(k=>`<option ${pre&&k==='修理の代替機'?'selected':''}>${k}</option>`).join('')}</select></label>
+  <label>代わりに使う自院の機器<select name="for" id="rnfor"><option value="">なし（デモ機・レンタルなど）</option>${fx.length?`<optgroup label="修理中">${fx.map(opt).join('')}</optgroup>`:''}<optgroup label="そのほか">${ot.map(opt).join('')}</optgroup></select></label>
+  <label>分類<select name="cat" id="rncat">${Object.keys(CAT).map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label>管理番号（自動で割り当て）<input readonly value="${nextRn()}" style="background:var(--pn2);font-weight:500;letter-spacing:.03em"></label>
+  <label class="w">機器名 <span class="req">*</span><input name="name" required placeholder="電気メス（代替機）" value="${pre?esc(pre.name+'（代替機）'):''}"></label>
+  <label>業者（メーカー） <span class="req">*</span><input name="maker" required placeholder="東邦メディカル" value="${pre?esc(pre.maker||''):''}"></label>
+  <label>業者の担当者<input name="contact" placeholder="中村"></label>
+  <label>型式<input name="model"></label>
+  <label>シリアル番号 <span class="req">*</span><input name="sn" required></label>
+  <label>受取日 <span class="req">*</span><input name="recv" type="date" required value="${ds(now)}"></label>
+  <label>返却予定日<input name="due" type="date"><span class="note">未定なら空欄に。代わりの機器を「使用可」に戻したとき、7日後を自動で入れます</span></label>
+  <label>設置場所 <span class="req">*</span><input name="loc" required list="locs" placeholder="OR-1"></label>
+  <label class="w">付属品（1行に1つ。受取時に数を確認してください）<textarea name="acc" id="rnacc" rows="5">${(ACC[cat]||ACC['その他']).join('\n')}</textarea></label>
+  ${NM('受取者名')}
+ </div><datalist id="locs">${LOCS.map(l=>`<option value="${l}">`).join('')}</datalist>
+ <div class="row" style="margin-top:16px"><button class="pri">${ic('check')}受け取りを登録して仮タグを作る</button><button type="button" class="ghost" data-go="rental">キャンセル</button></div></form>`;
+}
+let rnFor='';
+function rnCreate(f){const nm=String(f.who||'').trim();if(!nm)return;const w=WHO(nm);const id=nextRn();
+ const acc=String(f.acc||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const r={id,kind:f.kind,cat:f.cat,name:f.name.trim(),maker:f.maker.trim(),model:(f.model||'').trim(),sn:f.sn.trim(),for:f.for||'',contact:(f.contact||'').trim(),recv:f.recv,recvBy:w,due:f.due||'',loc:f.loc.trim(),seen:stamp(),seenBy:w,st:'use',acc,hist:[{t:stamp(),who:w,act:'受取',detail:`付属品${acc.length}点を確認 / 設置場所 ${f.loc.trim()}`}]};
+ db.rn.unshift(r);logx('代替機を受取',id,`${r.name}${r.for?' / '+r.for+' の代わり':''} / 返却予定 ${r.due?jd(r.due):'未定'}`,w);save();rnFor='';selId=id;rnRet=false;rnEdit=false;location.hash='rental';toast(`管理番号 ${id} を割り当て、仮タグを作成しました`,'scan')}
+function drawerRn(d){
+ const r=db.rn.find(x=>x.id===selId);if(!r){d.classList.remove('on');return}
+ const own=db.eq.find(x=>x.id===r.for);const idx={use:1,wait:2,done:4}[r.st]||1;
+ const f=(k,l,v)=>`<div><dt>${ic(k)}${l}</dt><dd>${v}</dd></div>`;
+ const due=r.due?`<span class="mono">${jd(r.due)}</span>${r.st!=='done'&&dTo(r.due)<0?`<span class="sm" style="color:var(--am);opacity:1">${-dTo(r.due)}日超過</span>`:''}`:'未定';
+ d.innerHTML=`<div class="drh"><div><div class="ib">${ic('truck')}</div></div><div><h2 style="margin:0;font-size:20px">${esc(r.name)}</h2><span class="note mono">${esc(r.id)} · ${esc(r.kind)}</span></div><button class="ic" id="cls" aria-label="閉じる">${ic('x')}</button></div>
+ <div class="drb">
+ <div class="row" style="margin-bottom:12px;gap:6px">${rtag(r)}${wtags(r)}</div>
+ <div class="step" aria-label="進み具合">${['受取','設置・使用中','返却待ち','返却済み'].map((x,i)=>`<span class="${i<idx?'d':''} ${i===idx?'n':''}">${x}</span>`).join('')}</div>
+ ${isA()?'':`<div class="lockn">${ic('lock')}閲覧モードです。置き場所の記録（所在確認）だけできます。</div>`}
+ ${r.st!=='done'?`<div class="row" style="margin-bottom:18px">${`<button class="pri" id="rnseen">${ic('pin')}ここにあると記録</button>`}${isA()&&!rnRet?`<button class="ghost" id="rnret">${ic('ret')}返却する</button>`:''}${isA()&&!rnEdit?`<button class="ghost" id="rnedit">${ic('edit')}予定日・担当を修正</button>`:''}</div>`:''}
+ ${isA()&&rnRet?`<form class="box" id="rnrf"><p class="sec" style="margin-bottom:10px">${ic('ret')}返却の登録</p><div class="fg">
+  <label>返却日 <span class="req">*</span><input name="d" type="date" required value="${ds(now)}"></label>
+  <label>伝票・受領書番号 <span class="req">*</span><input name="slip" required placeholder="TM-88213"></label>
+  <label class="w">業者の受取担当者 <span class="req">*</span><input name="vrep" required value="${esc(r.maker+(r.contact?' '+r.contact:''))}"></label>
+  <fieldset class="w accf"><legend>付属品の確認（返却するものにチェック）</legend>${r.acc.map((a,i)=>`<label class="ck"><input type="checkbox" name="a${i}"><span>${esc(a)}</span></label>`).join('')||'<span class="note">登録なし</span>'}</fieldset>
+  <label class="w">不足・破損があれば内容<input name="miss" placeholder="例：ハンドピース1本不足（業者に連絡済み）"></label>
+  ${NM('返却者名')}
+ </div><div class="row" style="margin-top:12px"><button class="pri">${ic('check')}返却済みにする</button><button type="button" id="rnretc">キャンセル</button></div></form>`:''}
+ ${isA()&&rnEdit?`<form class="box" id="rnef"><div class="fg">
+  <label>返却予定日<input name="due" type="date" value="${esc(r.due||'')}"></label>
+  <label>業者の担当者<input name="contact" value="${esc(r.contact||'')}"></label>
+  ${NM('修正者名')}
+ </div><div class="row" style="margin-top:12px"><button class="pri">${ic('check')}保存</button><button type="button" id="rnedc">キャンセル</button></div></form>`:''}
+ ${isA()&&r.st!=='done'?`<p class="sec">${ic('scan')}仮タグ</p><div class="lbw">${rlabel(r,1)}</div>`:''}
+ <p class="sec">${ic('box')}基本情報</p>
+ <dl class="dl">${f('link','代わりに使っている機器',own?`<button class="lnk" data-open="${esc(own.id)}">${esc(own.id)} ${esc(own.name)}</button><span class="sm">${ST[own.st][0]}</span>`:'なし')}${f('fac','業者 / 担当',`${esc(r.maker)}${r.contact?' '+esc(r.contact):''}`)}${f('hash','型式 / シリアル',`<span class="mono">${esc(r.model||'—')} / ${esc(r.sn)}</span>`)}${f('cal','受取日 / 受取者',`<span class="mono">${jd(r.recv)}</span><span class="sm">${un(r.recvBy)}</span>`)}${f('clock','返却予定日',due)}${r.st==='done'?f('ret','返却',`<span class="mono">${jd(r.ret?.d)}</span><span class="sm">${un(r.ret?.by)} → ${esc(r.ret?.vrep||'')} · 伝票 ${esc(r.ret?.slip||'')}</span>`):f('pin','現在の場所 / 最終確認',`${esc(r.loc||'—')}<span class="sm">${r.seen?esc(r.seen)+' · '+un(r.seenBy):'確認なし'}</span>`)}</dl>
+ ${r.ret?.miss?`<div class="rep"><span class="note">${ic('alert')}返却時の不足・破損</span><p>${esc(r.ret.miss)}</p></div>`:''}
+ <p class="sec">${ic('box')}付属品（${r.acc.length}点）</p><ul class="accl">${r.acc.map(a=>`<li>${ic('check')}${esc(a)}</li>`).join('')}</ul>
+ <h2>${ic('clock')}所在・対応の履歴</h2>
+ <ul class="hist">${r.hist.map(x=>`<li><div class="ib ${x.act==='返却'?'b':''}">${ic(x.act==='所在確認'?'pin':x.act==='受取'?'truck':x.act==='返却'?'ret':'clock')}</div><div><div class="row" style="gap:8px"><b class="mono">${esc(x.t)}</b><span class="tag">${esc(x.act)}</span></div><p>${esc(x.detail||'')}</p><span class="note">${un(x.who)}</span></div></li>`).join('')}</ul>
+ </div>`;
+ d.classList.add('on');
+}
+function rnClick(t){
+ const li=t.closest('.rnmini li[data-id]');if(li){open(li.dataset.id);return true}
+ const fo=t.closest('[data-rnfor]');if(fo){if(!isA())return true;rnFor=fo.dataset.rnfor;selId=null;location.hash='rnnew';if(cur==='rnnew')render();return true}
+ const op=t.closest('[data-open]');if(op){open(op.dataset.open);return true}
+ if(!selId||!selId.startsWith('RN-'))return false;
+ const r=db.rn.find(x=>x.id===selId);if(!r)return false;
+ if(t.closest('#cls')){selId=null;render();return true}
+ if(t.closest('#rnseen')){askName('所在を記録',`${r.id} ${r.name} が今どこにあるかを記録します。`,(nm,fd)=>{const w=WHO(nm);const loc=String(fd.loc||'').trim()||r.loc;const old=r.loc;r.loc=loc;r.seen=stamp();r.seenBy=w;r.hist.unshift({t:stamp(),who:w,act:'所在確認',detail:old&&old!==loc?`${old} → ${loc}`:loc});logx('所在確認',r.id,old&&old!==loc?`${old} → ${loc}`:loc,w);save();render();toast(`${loc} にあると記録しました`,'pin')},`<label style="margin-top:14px;display:block">いまの場所 <span class="req">*</span><input name="loc" required list="locs2" value="${esc(r.loc||'')}" autocomplete="off"></label><datalist id="locs2">${LOCS.map(l=>`<option value="${l}">`).join('')}</datalist>`);return true}
+ if(!isA())return true;
+ if(t.closest('#rnret')){rnRet=true;rnEdit=false;render();$('rnrf')?.scrollIntoView({block:'center'});return true}
+ if(t.closest('#rnretc')){rnRet=false;render();return true}
+ if(t.closest('#rnedit')){rnEdit=true;rnRet=false;render();return true}
+ if(t.closest('#rnedc')){rnEdit=false;render();return true}
+ return true}
+function rnSubmit(fid,f,form){
+ if(fid!=='rnrf'&&fid!=='rnef')return false;if(!isA())return true;
+ const r=db.rn.find(x=>x.id===selId);const nm=String(f.who||'').trim();if(!r||!nm)return true;const w=WHO(nm);
+ if(fid==='rnef'){const ch=[];if((f.due||'')!==(r.due||'')){ch.push(`返却予定日: ${r.due?jd(r.due):'未定'} → ${f.due?jd(f.due):'未定'}`);r.due=f.due||''}if(f.contact.trim()!==(r.contact||'')){ch.push(`担当者: ${r.contact||'—'} → ${f.contact.trim()||'—'}`);r.contact=f.contact.trim()}
+  rnEdit=false;if(ch.length){r.hist.unshift({t:stamp(),who:w,act:'修正',detail:ch.join(' / ')});logx('代替機の情報を修正',r.id,ch.join(' / '),w);save();toast('修正しました')}else toast('変更はありません');render();return true}
+ const miss=String(f.miss||'').trim();const unchecked=r.acc.filter((a,i)=>!f['a'+i]);
+ if(unchecked.length&&!miss){toast(`付属品「${unchecked[0]}」が未確認です。不足なら内容を記入してください`,'alert');form.querySelector('[name=miss]').focus();return true}
+ r.st='done';r.ret={d:f.d,by:w,vrep:f.vrep.trim(),slip:f.slip.trim(),miss:miss||''};r.loc='';
+ const det=`業者受取 ${r.ret.vrep} / 伝票 ${r.ret.slip}${miss?' / 不足: '+miss:''}`;r.hist.unshift({t:stamp(),who:w,act:'返却',detail:det});logx('代替機を返却',r.id,det,w);rnRet=false;save();render();toast('返却済みにしました','ret');return true}
+
+function render(){
+ $('nav').innerHTML=`<div class="logo" title="手術室 機器台帳">${ic('logo')}</div><div class="rail">`+views.filter(v=>isA()||!AV.has(v[0])).map(([k,n,i])=>(k==='labels'?'<hr>':'')+`<a href="#${k}" class="${k===cur?'on':''}" data-tip="${n}" aria-label="${n}">${ic(i)}<span>${n.split('・')[0]}</span></a>`).join('')+'</div>';
+ const a=document.activeElement?.id;$('main').innerHTML=modebar()+R[cur]();
+ if(a==='q'||a==='lq'){const x=$(a);x.focus();x.setSelectionRange(x.value.length,x.value.length)}
+ drawer();
+ paint();
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(/^eq-/i.test(h)){cur=/^eq-RN-/i.test(h)?'rental':'list';render();scan(h.slice(3));return}if(AV.has(h)&&!isA()){cur='home';render();toast('この画面は管理者モードでのみ開けます','lock');return}cur=R[h]?h:'home';render();$('main').scrollTop=0}
+window.addEventListener('hashchange',route);
+
+const open=id=>{selId=id;editing=false;repOpen=false;pendRep=null;rnRet=false;rnEdit=false;render()};
+$('main').addEventListener('click',e=>{
+ if(appClick(e.target))return;
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='rnnew'&&!g.closest('#dr'))rnFor='';location.hash=g.dataset.go;return}
+ const tr=e.target.closest('tr.rw,.mini li[data-id],.lbls .lbl');if(tr){open(tr.dataset.id);return}
+ if(e.target.closest('#login')){showLogin();return}
+ if(e.target.closest('#logout')){logout(false);return}
+ if(e.target.closest('#thm')){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('orEquipTheme',theme)}catch(x){}applyTheme();render();return}
+ if(e.target.closest('#reset')){if(!isA())return;db=seed();logx('サンプルデータに戻す');save();selId=null;render();toast('サンプルデータに戻しました','undo');return}
+ if(e.target.closest('#csv')&&isA()){logx('一覧をコピー','','Excel用に全'+db.eq.length+'件');save();const h=['管理番号','分類','機器名','メーカー','型式','シリアル番号','購入日','購入価格','耐用年数','設置場所','状態','保守契約'];
+  const t=[h,...db.eq.map(x=>[x.id,x.cat,x.name,x.maker,x.model,x.sn,x.buy,x.price,x.life,x.loc,ST[x.st][0],x.ctr])].map(r=>r.join('\t')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast('コピーしました。Excelに貼り付けできます','copy'),()=>toast('コピーできませんでした','alert'))}
+});
+$('main').addEventListener('keydown',e=>{const tr=e.target.closest('tr.rw,.mini li[data-id],.lbls .lbl');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(tr.dataset.id)}});
+$('main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}else if(e.target.id==='lq'){lq=e.target.value;render()}});
+$('main').addEventListener('change',e=>{const t=e.target;if(t.id==='ncat'){$('nid').value=nextId(t.value);return}if(t.id==='rncat'){$('rnacc').value=(ACC[t.value]||ACC['その他']).join('\n');return}if(t.id==='rnfor'){const q=db.eq.find(x=>x.id===t.value);if(q){const f=t.form;f.cat.value=q.cat;f.name.value=q.name+'（代替機）';f.maker.value=q.maker||'';$('rnacc').value=(ACC[q.cat]||ACC['その他']).join('\n')}return}if(t.id==='rsf'){rsf=t.value;render();return}if(t.id==='fc')fc=t.value;else if(t.id==='fs')fs=t.value;else if(t.id==='sk')sortK=t.value;else if(t.id==='per')per=+t.value;else if(t.id==='la')la=t.value;else return;render()});
+$('main').addEventListener('submit',e=>{
+ const fid=e.target.getAttribute('id');
+ if(fid==='scanf'){e.preventDefault();const i=$('scanin');const v=i.value;i.value='';if(v.trim())scan(v);return}
+ if(fid==='rnf'){e.preventDefault();if(isA())rnCreate(Object.fromEntries(new FormData(e.target)));return}
+ if(fid!=='nf')return;e.preventDefault();if(!isA())return;const f=Object.fromEntries(new FormData(e.target));
+ f.id=nextId(f.cat);
+ const who=f.who.trim();if(!who)return;delete f.who;db.eq.push({...f,price:+f.price||0,life:+f.life||6,st:'ok',regBy:WHO(who),regAt:stamp()});logx('機器を登録',f.id,`${f.name} / S/N ${f.sn}`,WHO(who));save();selId=f.id;location.hash='list';toast(`管理番号 ${f.id} を割り当て、バーコードを作成しました`,'scan');
+});
+$('dr').addEventListener('click',e=>{
+ const t=e.target;
+ if(rnClick(t))return;
+ if(t.closest('#cls')){selId=null;editing=false;repOpen=false;pendRep=null;render();return}
+ if(t.closest('#repopen')){repOpen=true;render();setTimeout(()=>$('repf')?.txt.focus(),0);return}
+ if(t.closest('#repcancel')){repOpen=false;render();return}
+ if(!isA())return;
+ if(t.closest('#edit')){editing=true;render();return}
+ if(t.closest('#ecancel')){editing=false;render();return}
+ const rr=t.closest('[data-rr]');if(rr){const r=db.rep.find(x=>x.id===rr.dataset.rr);pendRep=r.id;const f=$('rf');f.k.value='修理';f.txt.value=`【不具合報告より】${r.txt}`;f.txt.focus();f.scrollIntoView({block:'center'});toast('報告内容を記録欄に転記しました。内容を確認して追加してください','edit');return}
+ const rd=t.closest('[data-rd]');if(rd){const r=db.rep.find(x=>x.id===rd.dataset.rd);askName('対応済みにする','この不具合報告を対応済みにします。担当者名を入力してください。',nm=>{const w=WHO(nm);r.st='done';r.doneBy=w;logx('不具合報告を対応済みに',r.eq,r.txt,w);save();render();toast('対応済みにしました')});return}
+});
+$('dr').addEventListener('change',e=>{if(e.target.id==='est'&&isA()){const x=db.eq.find(y=>y.id===selId);const old=x.st,nv=e.target.value;askName('状態を変更',`「${ST[old][0]}」から「${ST[nv][0]}」に変更します。担当者名を入力してください。`,nm=>{const w=WHO(nm);x.st=nv;x.updBy=w;x.updAt=stamp();logx('状態を変更',x.id,`${ST[old][0]} → ${ST[nv][0]}`,w);let k=0;if(nv==='ok')db.rn.filter(r=>r.for===x.id&&r.st==='use').forEach(r=>{r.st='wait';if(!r.due)r.due=addD(7);r.hist.unshift({t:stamp(),who:w,act:'返却待ちへ',detail:`${x.id} が使用可に戻ったため`});logx('代替機を返却待ちに',r.id,`${x.id} が使用可に戻ったため`,w);k++});save();render();toast(k?`状態を「使用可」に変更しました。代替機${k}台を返却待ちにしました。返却を忘れずに`:`状態を「${ST[nv][0]}」に変更しました`,k?'truck':'check')})}});
+$('dr').addEventListener('submit',e=>{
+ const fid=e.target.getAttribute('id');e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(rnSubmit(fid,f,e.target))return;
+ if(fid==='repf'){const txt=f.txt.trim();if(!txt)return;const id='R'+Date.now();const nm=f.who.trim();if(!nm)return;db.rep.unshift({id,eq:selId,t:stamp(),txt,by:WHO(nm),st:'open'});logx('不具合報告',selId,txt,WHO(nm));save();repOpen=false;render();toast('管理者に報告しました。対応をお待ちください','flag');return}
+ if(!isA())return;
+ if(fid==='rf'){const nm=f.who.trim();if(!nm)return;const w=WHO(nm);db.rp.push({eq:selId,d:f.d,k:f.k,txt:f.txt.trim(),v:f.v.trim(),c:+f.c||0,alt:f.alt||'',by:w});logx('修理・点検を記録',selId,`${f.k}：${f.txt.trim()}${+f.c?' / '+yen(+f.c):''}${f.alt?' / 代替品'+f.alt:''}`,w);
+  if(pendRep){const r=db.rep.find(x=>x.id===pendRep);if(r){r.st='done';r.doneBy=w;logx('不具合報告を対応済みに',r.eq,r.txt,w)}pendRep=null}
+  save();render();toast(f.alt==='あり'&&!db.rn.some(r=>r.for===selId&&r.st!=='done')?'履歴を追加しました。代替品は「この機器の代替機を受け取る」から登録してください':'履歴を追加しました',f.alt==='あり'?'truck':'check');return}
+ if(fid==='ef'){if(!f.who.trim())return;const x=db.eq.find(y=>y.id===selId);const L={name:'機器名',maker:'メーカー',model:'型式',sn:'シリアル番号',loc:'設置場所',buy:'購入日',price:'購入価格',life:'耐用年数',ctr:'保守契約'};const ch=[];
+  for(const k in L){let v=f[k]??'';if(k==='price'||k==='life')v=+v||0;else v=String(v).trim();if(String(v)!==String(x[k]??'')){ch.push(`${L[k]}: ${x[k]??''} → ${v}`);x[k]=v}}
+  editing=false;if(ch.length){const w=WHO(f.who.trim());x.updBy=w;x.updAt=stamp();logx('情報を修正',x.id,ch.join(' / '),w);save();toast('機器情報を修正しました')}else toast('変更はありません','check');render();return}
+});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('#pcancel')){const had=nmCb;nmCb=null;closeLogin();if(had)render()}});
+$('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
+ if(t<lockUntil){er.textContent=`しばらくお待ちください（残り${Math.ceil((lockUntil-t)/1000)}秒）`;return}
+ if(v===PIN){me={role:e.target.querySelector('input[name=role]:checked').value};fails=0;logx('ログイン');save();closeLogin();armIdle();render();toast(`${me.role}としてログインしました。管理者モードです`,'shield');return}
+ fails++;logx('ログイン失敗','','PIN誤り','不明');save();$('pin').value='';
+ if(fails>=5){fails=0;lockUntil=t+30000;er.textContent='5回間違えたため、30秒間ログインできません'}else er.textContent=`PINが違います（あと${5-fails}回）`;
+});
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(me)armIdle()},{passive:true}));
+let buf='',bt=0;
+document.addEventListener('keydown',e=>{
+ const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if(!inField&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const t=Date.now(),fast=t-bt<80;
+  if(e.key.length===1){buf=fast?buf+e.key:e.key;bt=t;if(buf.length>1){e.preventDefault();return}}
+  else if(e.key==='Enter'&&fast&&buf.length>=6){e.preventDefault();const v=buf;buf='';scan(v);return}}
+ if(e.key==='Escape'&&$('cam').classList.contains('on')){camClose();return}if(e.key==='Escape'&&$('ov').classList.contains('on')){const had=nmCb;nmCb=null;closeLogin();if(had)render();return}if(e.key==='Escape'&&selId){selId=null;render()}if(e.key==='/'&&!inField&&buf.length<=1){e.preventDefault();if(cur!=='list')location.hash='list';setTimeout(()=>$('q')?.focus(),0)}});
+
+/* ===== アプリ版の追加機能 ===== */
+const dayDiff=t=>t?Math.floor((Date.now()-new Date(t).getTime())/864e5):null;
+function bkCard(){if(!db.meta)db.meta={};const d=dayDiff(db.meta.lastBackup);const warn=d===null||d>=7;
+ return `<div class="card ${warn?'bkw':''}" style="margin-bottom:18px"><h3>${ic('copy')}バックアップ（Backup）${warn?`<span class="tag am">${ic('alert')}${d===null?'まだ一度も書き出していません':d+'日間 書き出していません'}</span>`:`<span class="tag b">前回 ${d}日前</span>`}</h3>
+ <p class="note" style="margin:0 0 10px">データはこの端末の中だけにあります。故障や紛失に備えて、週1回はファイルに書き出してPCで保管してください。</p>
+ <div class="bkrow"><button class="pri" id="bkout">${ic('copy')}バックアップを書き出す</button><button id="bkin">${ic('undo')}バックアップから戻す</button>${instEvt?`<button class="ghost" id="inst">${ic('plus')}アプリとして追加</button>`:''}</div></div>`}
+let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(db)render()});
+async function exportBk(){if(!db.meta)db.meta={};const t=new Date();const name=`kikidaicho-backup-${ds(t).replaceAll('-','')}-${pad(t.getHours())}${pad(t.getMinutes())}.json`;
+ db.meta.lastBackup=t.toISOString();logx('バックアップを書き出し','',name);const blob=new Blob([JSON.stringify({app:'or-equip-ledger',ver:1,at:t.toISOString(),db},null,1)],{type:'application/json'});
+ const file=new File([blob],name,{type:'application/json'});let done=false;
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done=true}catch(x){if(x.name==='AbortError'){toast('書き出しをキャンセルしました','x');return}}}
+ if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ save();render();toast('バックアップを書き出しました','copy')}
+function importBk(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('ファイルを読み込めませんでした','alert');return}
+ const d=j&&j.db;if(!d||!Array.isArray(d.eq)){toast('この台帳のバックアップファイルではありません','alert');return}
+ askName('バックアップから戻す',`${f.name}（機器${d.eq.length}台、${(j.at||'').slice(0,10)} 作成）で、いまのデータをすべて置き換えます。`,nm=>{const w=WHO(nm);db=d;fixDb();logx('バックアップから復元','',f.name,w);save();selId=null;render();toast('バックアップから戻しました','undo')})};i.click()}
+// カメラで読み取る（Android は端末の読み取り機能、iPhone は ZXing を使用）
+let camStream=null,camTimer=0,zxReader=null;
+const loadZx=()=>window.ZXing?Promise.resolve():new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='lib/zxing.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+function camClose(){clearInterval(camTimer);camTimer=0;try{zxReader&&zxReader.reset()}catch(x){}zxReader=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const o=$('cam');o.classList.remove('on');o.innerHTML=''}
+function camHit(v){if(!$('cam').classList.contains('on'))return;camClose();if(navigator.vibrate)navigator.vibrate(60);scan(v)}
+async function camOpen(){const o=$('cam');o.innerHTML=`<video id="camv" playsinline muted autoplay></video><div class="frame"></div><div class="ctop">機器のラベル・仮タグのQRコードかバーコードを枠に合わせてください</div><div class="cbar"><span class="note" style="color:#ddd" id="camst">カメラを起動しています…</span><button id="camx">${ic('x')}閉じる</button></div>`;o.classList.add('on');
+ if(!navigator.mediaDevices?.getUserMedia){$('camst').textContent='この画面ではカメラを使えません（アプリとして開くか、https のページで開いてください）';return}
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(x){$('camst').textContent='カメラを使えませんでした。端末の設定でカメラの使用を許可してください';return}
+ const v=$('camv');v.srcObject=camStream;await v.play().catch(()=>{});$('camst').textContent='読み取り中…';
+ let fmts=[];try{fmts=window.BarcodeDetector?await BarcodeDetector.getSupportedFormats():[]}catch(x){}
+ if(fmts.includes('qr_code')&&fmts.includes('code_128')){const det=new BarcodeDetector({formats:['qr_code','code_128']});let busy=false;
+  camTimer=setInterval(async()=>{if(busy||v.readyState<2)return;busy=true;try{const r=await det.detect(v);if(r[0])camHit(r[0].rawValue)}catch(x){}busy=false},180);return}
+ try{await loadZx();const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.CODE_128]);zxReader=new ZXing.BrowserMultiFormatReader(hints,200);
+  zxReader.decodeFromStream(camStream,v,(res)=>{if(res)camHit(res.getText())})}catch(x){$('camst').textContent='読み取り機能を読み込めませんでした'}}
+function appClick(t){
+ if(t.closest('#camopen')){camOpen();return true}
+ if(t.closest('#bkout')){if(isA())exportBk();return true}
+ if(t.closest('#bkin')){if(isA())importBk();return true}
+ if(t.closest('#inst')){instEvt&&instEvt.prompt();instEvt=null;return true}
+ return false}
+document.addEventListener('click',e=>{if(e.target.closest('#camx'))camClose()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').classList.contains('on'))camClose()});
+(async()=>{let raw=null;try{raw=await IDB.get(KEY)}catch(e){}if(!raw){try{raw=localStorage.getItem(KEY)}catch(e){}}
+ try{db=raw?JSON.parse(raw):null}catch(e){db=null}fixDb();save();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ route()})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
