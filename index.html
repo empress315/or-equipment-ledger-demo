@@ -203,6 +203,7 @@ button.pri{background:var(--nv);color:var(--nvi);border-color:transparent;-webki
 button:hover{background:var(--glb)}button.pri:hover{background:var(--nv);opacity:.92}
 nav a.on{background:var(--nv);color:var(--nvi);box-shadow:0 10px 18px -8px rgb(15 22 35/.55)}
 nav a:hover:not(.on){background:var(--pn)}
+@media(min-width:900px){nav{position:relative;z-index:6}}
 .eqn .ib{background:var(--gl2);border:1px solid var(--glb)}
 tbody tr.rw:hover td{background:light-dark(rgb(255 255 255/.45),rgb(255 255 255/.04))}
 th{background:transparent}
@@ -445,7 +446,7 @@ function scan(v){
 function vLabels(){
  return `<div class="hd"><div><h1>バーコードラベル</h1><p class="lead">機器に貼るラベルの見本です。バーコード（Code128）はバーコードリーダー用、QRコードはスマホ・タブレットのカメラ用です。</p></div></div>
  <div class="lbls">${db.eq.map(e=>label(e)).join('')}</div>
- ${db.rn.some(r=>r.st!=='done')?`<h2>${ic('truck')}代替機・レンタル品の仮タグ（貸出中）</h2><p class="note">業者の機器なので、吊り下げタグやケースに入れて取り付けます。返却時に回収します。</p><div class="lbls">${db.rn.filter(r=>r.st!=='done').map(r=>rlabel(r)).join('')}</div>`:''}
+ ${db.rn.some(r=>r.st!=='done')?`<h2>${ic('truck')}代替機・レンタル品の仮タグ（借用中）</h2><p class="note">業者の機器なので、吊り下げタグやケースに入れて取り付けます。返却時に回収します。</p><div class="lbls">${db.rn.filter(r=>r.st!=='done').map(r=>rlabel(r)).join('')}</div>`:''}
  <p class="note">ラベルを押すと、その機器の詳細が開きます。</p>`;
 }
 let per=6;
@@ -587,7 +588,7 @@ const R={home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels
 const ACC={'電気手術器':['本体','電源コード','フットスイッチ','対極板ケーブル','ハンドピース'],'内視鏡':['カメラヘッド','ライトガイドケーブル','電源コード','取扱説明書'],'麻酔器':['本体','呼吸回路','ガスホース一式','電源コード'],'ポンプ':['本体','電源コード','ポールクランプ'],'無影灯':['本体','ハンドル','電源コード'],'手術台':['本体','リモコン','付属パッド一式'],'その他':['本体','電源コード','取扱説明書']};
 const KINDS=['修理の代替機','デモ機','短期レンタル','他部署からの借用'];
 const LOCS=['OR-1','OR-2','OR-3','OR-4','OR-5','OR-6','器材庫','ME室','回復室'];
-const RST={use:['貸出中','am'],wait:['返却待ち','am'],done:['返却済み','']};
+const RST={use:['借用中','am'],wait:['返却待ち','am'],done:['返却済み','']};
 let rnRet=false,rnEdit=false,rsf='open';
 const addD=n=>{const d=new Date(now);d.setDate(d.getDate()+n);return ds(d)};
 const dTo=x=>Math.round((pd(x)-pd(ds(now)))/864e5);
@@ -601,7 +602,7 @@ const rtag=r=>{const x=RST[r.st]||RST.use;return `<span class="tag ${x[1]}">${ic
 const wtags=r=>rnWarn(r).filter(x=>x[0]!=='wait').map(x=>`<span class="tag ${x[0]==='over'?'am':''}">${ic(x[0]==='over'?'alert':'clock')}${esc(x[1])}</span>`).join('');
 const rnLi=r=>`<li data-id="${esc(r.id)}" tabindex="0" class="${rnWarn(r).some(x=>x[0]==='over')?'od':''}"><div><b style="font-weight:500">${esc(r.name)}</b> <span class="note mono">${esc(r.id)}</span><span class="sm">${ic('pin')}${esc(r.loc||'—')} · 最終確認 ${r.seen?esc(r.seen.slice(5))+' '+un(r.seenBy):'なし'}${r.for?` ／ ${esc(r.for)} の代わり`:` ／ ${esc(r.kind)}`}</span></div><span class="wt">${wtags(r)||rtag(r)}</span></li>`;
 function rnCard(){const L=db.rn.filter(r=>r.st!=='done').sort((a,b)=>rnSev(a)-rnSev(b));if(!L.length)return '';const n=L.filter(r=>rnSev(r)===0).length;
- return `<div class="card" style="margin-bottom:18px"><h3>${ic('truck')}貸出中の代替機・レンタル品 <span class="tag">${L.length}台</span>${n?`<span class="tag am">${ic('alert')}要確認 ${n}台</span>`:''}<a href="#rental" class="ghost" style="margin-left:auto;font-size:14px">一覧へ</a></h3><ul class="mini rnmini">${L.map(rnLi).join('')}</ul></div>`}
+ return `<div class="card" style="margin-bottom:18px"><h3>${ic('truck')}借用中の代替機・レンタル品 <span class="tag">${L.length}台</span>${n?`<span class="tag am">${ic('alert')}要確認 ${n}台</span>`:''}<a href="#rental" class="ghost" style="margin-left:auto;font-size:14px">一覧へ</a></h3><ul class="mini rnmini">${L.map(rnLi).join('')}</ul></div>`}
 const rlabel=(r,inl)=>`<div class="lbl rn${inl?' in':''}" data-id="${esc(r.id)}"${inl?'':' tabindex="0"'}><div class="rh"><span>代替機・レンタル品</span><span>返却予定 ${r.due?jd(r.due).slice(5):'未定'}</span></div><div class="qr" data-qr="${esc(r.id)}"></div><div><div class="lt"><b>${esc(r.id)}</b><small>${esc(r.maker)}</small></div><svg class="bc" data-bc="${esc(r.id)}" role="img" aria-label="バーコード ${esc(r.id)}"></svg><small>${esc(r.name)}${r.for?' · '+esc(r.for)+' の代わり':''}</small></div></div>`;
 function vRental(){
  const act=db.rn.filter(r=>r.st!=='done');
@@ -610,12 +611,12 @@ function vRental(){
  return `<div class="hd"><div><h1>代替機・レンタル品</h1><p class="lead">業者から借りている機器を、受け取りから返却まで1台ずつ管理します。仮タグを読み取ると、置き場所を記録できます。</p></div>
  ${isA()?`<button class="pri" data-go="rnnew">${ic('truck')}代替機を受け取る</button>`:''}</div>
  <div class="kp">
-  <div class="k"><div class="ib">${ic('truck')}貸出中</div><b>${act.length}<small> 台</small></b></div>
+  <div class="k"><div class="ib">${ic('truck')}借用中</div><b>${act.length}<small> 台</small></b></div>
   <div class="k a2"><div class="ib">${ic('alert')}返却期限を超過</div><b>${over}<small> 台</small></b></div>
   <div class="k a2"><div class="ib">${ic('pin')}7日以上 所在確認なし</div><b>${unseen}<small> 台</small></b></div>
   <div class="k"><div class="ib">${ic('ret')}返却待ち</div><b>${act.filter(r=>r.st==='wait').length}<small> 台</small></b></div>
  </div>
- <div class="tools"><select id="rsf" aria-label="表示する範囲" style="max-width:240px"><option value="open">貸出中（返却待ちを含む）</option><option value="done" ${rsf==='done'?'selected':''}>返却済み</option><option value="all" ${rsf==='all'?'selected':''}>すべて</option></select></div>
+ <div class="tools"><select id="rsf" aria-label="表示する範囲" style="max-width:240px"><option value="open">借用中（返却待ちを含む）</option><option value="done" ${rsf==='done'?'selected':''}>返却済み</option><option value="all" ${rsf==='all'?'selected':''}>すべて</option></select></div>
  <div class="pnl tw"><table class="stk rnt"><thead><tr><th>機器</th><th class="hide-s">種別 / 代わり</th><th class="hide-m">業者</th><th>場所・最終確認</th><th>返却予定</th><th class="hide-s">状態</th></tr></thead><tbody>
  ${L.map(r=>`<tr class="rw ${rnSev(r)===0?'odr':''}" data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.name)}</b><span class="sm mono">${esc(r.id)}</span></td><td class="hide-s">${esc(r.kind)}${r.for?`<span class="sm mono">${esc(r.for)} の代わり</span>`:''}</td><td class="hide-m">${esc(r.maker)}${r.contact?`<span class="sm">担当 ${esc(r.contact)}</span>`:''}</td><td>${r.st==='done'?'—':`${esc(r.loc||'—')}<span class="sm">${r.seen?esc(r.seen.slice(5))+' · '+un(r.seenBy):'確認なし'}</span>`}</td><td class="mono">${r.st==='done'?`返却 ${jd(r.ret?.d).slice(5)}`:(r.due?jd(r.due).slice(5):'未定')}${wtags(r)?`<span class="sm">${wtags(r)}</span>`:''}</td><td class="hide-s">${rtag(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">該当する代替機はありません</td></tr>'}
  </tbody></table></div>`;
