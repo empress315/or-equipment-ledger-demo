@@ -447,7 +447,7 @@ let cur='home',selId=null,q='',fc='',fs='',sortK='id';
 const toast=(t,k='check')=>{const e=$('toast');e.innerHTML=ic(k)+'<span></span>';e.lastChild.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
 const stTag=s=>{const x=ST[s]||ST.ok;return `<span class="tag ${x[1]}">${ic(x[2])}${x[0]}</span>`};
 const lifeBar=e=>{const a=age(e.buy),r=Math.min(1,a/e.life);return `<div class="life ${a>e.life?'over':''}"><span class="mono">${a.toFixed(1)}年</span> <span class="note">/ ${e.life}年</span><i><b style="width:${r*100}%"></b></i></div>`};
-const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['docs','書類','file'],['labels','ラベル','scan'],['new','新規登録','plus']];
+const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['labels','ラベル','scan'],['new','新規登録','plus']];
 const AV=new Set(['labels','log','new','rnnew']);
 const ROLES=['看護師','臨床工学技士'],PIN='1234';
 let me=null,editing=false,repOpen=false,pendRep=null,fails=0,lockUntil=0,idleT=0,lq='',la='';
@@ -565,7 +565,7 @@ function vRepair(){
  ${top.map(([id,c])=>{const e=db.eq.find(x=>x.id===id);return `<div class="cost"><span>${esc(e?e.name:id)}<span class="sm mono">${esc(id)}</span></span><i style="width:${c/mx*100}%"></i><b class="mono">${yen(c)}</b></div>`}).join('')}
  <p class="note" style="margin:6px 0 0">年度別の修理費：${yrs.map(y=>`${y}年度 ${yen(db.rp.filter(r=>fy(r.d)===y).reduce((a,r)=>a+ +r.c,0))}`).join(' ／ ')}</p></div>
  <div class="pnl tw"><table class="stk rpt"><thead><tr><th>日付</th><th>機器</th><th>種別</th><th>内容</th><th class="hide-m">業者</th><th class="hide-m">記録者</th><th class="hide-s">費用</th></tr></thead><tbody>
- ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}${r.fl!=null&&r.fl<4?`<span class="tag am">${ic('clock')}${FST[r.fl]}</span>`:''}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
+ ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}${r.fl!=null&&r.fl<4?`<span class="tag am">${ic('clock')}${FST[r.fl]}</span>`:''}${(()=>{const L=docsOf('rec',r.id);return L.length?`<span class="dchips" style="margin:6px 0 0">${L.map(d=>`<button type="button" class="dchip" data-doc="${esc(d.id)}">${ic('file')}${esc(d.kind)}${d.amt?' '+yen(d.amt):''}</button>`).join('')}</span>`:''})()}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
  </tbody></table></div>`;
 }
 const kTag=k=>`<span class="tag ${k==='修理'?'r':k==='点検'?'b':''}">${ic(k==='修理'?'wrench':k==='点検'?'check':'box')}${esc(k)}</span>`;
@@ -634,7 +634,7 @@ function drawer(){
  d.classList.add('on');
 }
 
-const R={docs:vDocs,home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels:vLabels,log:vLog,new:vNew};
+const R={home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels:vLabels,log:vLog,new:vNew};
 const ACC={'電気手術器':['本体','電源コード','フットスイッチ','対極板ケーブル','ハンドピース'],'内視鏡':['カメラヘッド','ライトガイドケーブル','電源コード','取扱説明書'],'麻酔器':['本体','呼吸回路','ガスホース一式','電源コード'],'ポンプ':['本体','電源コード','ポールクランプ'],'無影灯':['本体','ハンドル','電源コード'],'手術台':['本体','リモコン','付属パッド一式'],'その他':['本体','電源コード','取扱説明書']};
 const KINDS=['修理の代替機','デモ機','短期レンタル','他部署からの借用'];
 const LOCS=['OR-1','OR-2','OR-3','OR-4','OR-5','OR-6','器材庫','ME室','回復室'];
