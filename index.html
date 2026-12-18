@@ -242,6 +242,47 @@ td .sm .tag{margin:3px 4px 0 0}
 .ck input{width:20px;height:20px;min-height:0;accent-color:var(--bl);flex:none}
 .lnk{all:unset;cursor:pointer;color:var(--bl);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.accl,.accf{grid-template-columns:minmax(0,1fr)}.mini .wt{max-width:none}.step{font-size:11.5px}}
+/* 書類（PDF） */
+.dsub{font-size:12.5px;color:var(--sub);margin:10px 0 6px}
+.dl2{display:grid;gap:6px;margin-bottom:6px}
+.doc{white-space:normal;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:12px;min-height:54px;cursor:pointer;font:inherit;color:inherit}
+.doc .fi{position:relative;width:34px;height:42px;border-radius:7px;background:light-dark(#fff,#2a3140);border:1px solid var(--ln);display:grid;place-items:start center;padding-top:5px;color:#c4302b}
+.doc .fi svg.i{width:17px;height:17px}
+.doc .fi i{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.03em}
+.doc b{display:block;font-weight:500;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.doc small{display:block;color:var(--sub);font-size:12.5px;line-height:1.45}
+.doc.miss{cursor:default;border:1.5px dashed var(--ln);background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.doc.miss .fi{color:var(--sub);background:transparent;border-style:dashed}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.dchip{white-space:normal;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 10px;font-size:13px;border-radius:9px;cursor:pointer}
+.dchip svg.i{width:15px;height:15px;color:#c4302b}
+.dchip.miss{border:1.5px dashed var(--ln);background:transparent;color:var(--sub);cursor:default;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.dchip.miss svg.i{color:var(--sub)}
+.dchip.add svg.i{color:inherit}
+.step.rf{margin:8px 0 6px}
+.flb{margin:0 0 8px}
+#pv{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:light-dark(rgb(36 42 54/.94),rgb(8 10 14/.95));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#pv.on{display:flex}
+#pv .vbar{display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));color:#fff;flex-wrap:wrap}
+#pv .vbar .t{flex:1 1 220px;min-width:0}
+#pv .vbar .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pv .vbar .t small{color:#b9c3d0;font-size:12.5px}
+#pv .vbar button{color:#fff;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.18);border-radius:10px;min-width:42px;min-height:42px;justify-content:center;padding:0 10px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#pv .vbar .pg{font-variant-numeric:tabular-nums;font-size:14px;min-width:60px;text-align:center}
+#pv .vpages{flex:1;overflow:auto;padding:14px 12px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-overflow-scrolling:touch}
+#pv canvas{background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.4);border-radius:3px;flex:none}
+#pv .vmsg{color:#dfe5ee;margin:auto;text-align:center;padding:20px;line-height:1.8}
+.dlg.dw{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.dlg.dw label{display:block;margin-top:12px}
+.dlg.dw .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dpick{margin-top:14px;border:1.5px dashed var(--ln);border-radius:14px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
+.dpick .row{justify-content:center}
+.fbtn{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;min-height:42px;padding:6px 14px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:var(--gl2);border:1px solid var(--glb)}
+.fbtn.pri{background:var(--nv);color:var(--nvi);border-color:transparent}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.thumbs img{width:52px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--ln)}
+.dstor{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+@media(max-width:600px){#pv .vbar{gap:6px}#pv .vbar .t{flex-basis:calc(100% - 52px);order:-2}#pvx{order:-1}#pv .vbar button{min-width:38px;padding:0 8px}#pv .vbar .fit{font-size:12px}.dlg.dw .two{grid-template-columns:1fr}}
 
 /* アプリ版：ノッチ・ホームバー（safe area）への対応 */
 @media(min-width:900px){body{padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}}
@@ -319,7 +360,7 @@ html,body{overscroll-behavior:none}
 <script src="lib/qrcode.js"></script>
 <script>
 {
-const P={camera:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.5-2h6.8l1.5 2h1.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/>',truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>',logo:'<path d="M4 20 12 4l8 16"/><path d="M8 20l4-8 4 8"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',fac:'<path d="M3 21h18M5 21V8l5 3V8l5 3V4h4v17"/>',yen:'<path d="m6 3 6 8 6-8M12 11v10M7 13h10M7 17h10"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',wind:'<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>',drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
+const P={camera:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.5-2h6.8l1.5 2h1.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cam2:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.5-2h6.8l1.5 2h1.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',minus:'<path d="M5 12h14"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',truck:'<path d="M2 6h12v10H2zM14 9h4.5L22 12.5V16h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>',logo:'<path d="M4 20 12 4l8 16"/><path d="M8 20l4-8 4 8"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',fac:'<path d="M3 21h18M5 21V8l5 3V8l5 3V4h4v17"/>',yen:'<path d="m6 3 6 8 6-8M12 11v10M7 13h10M7 17h10"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',wind:'<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/>',drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
 const CAT={'電気手術器':['zap','Electrosurgical unit'],'内視鏡':['monitor','Endoscope system'],'麻酔器':['wind','Anesthesia machine'],'ポンプ':['drop','Infusion / syringe pump'],'無影灯':['sun','Surgical light'],'手術台':['bed','Operating table'],'その他':['box','Other']};
 const ST={ok:['使用可','b','check'],fix:['修理中','r','wrench'],chk:['点検待ち','a','clock'],ret:['廃棄予定','','x']};
@@ -347,6 +388,12 @@ const RNSEED=()=>{const t=h=>`${ago(0)} ${h}`;return [
  {id:'RN-2026-001',kind:'修理の代替機',cat:'電気手術器',name:'超音波凝固切開装置（代替機）',maker:'北斗医科工業',model:'HS-Gen2',sn:'HG2-L0012',for:'OR-USS-001',contact:'石井',recv:ago(0,3,25),recvBy:'佐藤（看護師）',due:ago(0,3,5),loc:'',seen:'',seenBy:'',st:'done',acc:['本体','電源コード','フットスイッチ','ハンドピースケーブル'],
   ret:{d:ago(0,3,6),by:'佐藤（看護師）',vrep:'北斗医科工業 石井',slip:'HK-55120',miss:''},
   hist:[{t:`${ago(0,3,6)} 11:00`,who:'佐藤（看護師）',act:'返却',detail:'業者受取 北斗医科工業 石井 / 伝票 HK-55120'},{t:`${ago(0,3,25)} 10:20`,who:'佐藤（看護師）',act:'受取',detail:'付属品4点を確認 / 設置場所 OR-1'}]}]};
+const DSEED=()=>[
+ {id:'D-MAN',scope:'model',ref:'東邦メディカル|TE-300',eq:'OR-ESU-001',kind:'取扱説明書',name:'取扱説明書 第3版',date:'2024-04-01',amt:0,by:'田中（臨床工学技士）',at:'2024-05-10 10:00',size:123836,url:'docs/TE-300_manual.pdf'},
+ {id:'D-CAT',scope:'model',ref:'東邦メディカル|TE-300',eq:'OR-ESU-001',kind:'カタログ',name:'製品カタログ 2024年版',date:'2024-04-01',amt:0,by:'田中（臨床工学技士）',at:'2024-05-10 10:02',size:89293,url:'docs/TE-300_catalog.pdf'},
+ {id:'D-Q26',scope:'rec',ref:'P-ESU2-B',eq:'OR-ESU-002',kind:'見積書',name:'御見積書 TM-Q-26-1215',date:ago(0,0,3),amt:186000,by:'佐藤（看護師）',at:`${ago(0,0,3)} 16:10`,size:91462,url:'docs/2026-12_quote_OR-ESU-002.pdf'},
+ {id:'D-Q25',scope:'rec',ref:'P-ESU2-A',eq:'OR-ESU-002',kind:'見積書',name:'御見積書 TM-Q-25-1031',date:ago(1,2,14),amt:48000,by:'田中（臨床工学技士）',at:`${ago(1,2,14)} 13:20`,size:86068,url:'docs/2025-10_quote_OR-ESU-002.pdf'},
+ {id:'D-R25',scope:'rec',ref:'P-ESU2-A',eq:'OR-ESU-002',kind:'修理報告書',name:'修理報告書 TM-R-25-1017',date:ago(1,2),amt:0,by:'田中（臨床工学技士）',at:`${ago(1,2)} 15:40`,size:90832,url:'docs/2025-10_report_OR-ESU-002.pdf'}];
 const seed=()=>({eq:withReg([
  {id:'OR-ESU-001',cat:'電気手術器',name:'電気メス',maker:'東邦メディカル',model:'TE-300',sn:'TE3-1840271',buy:ago(7,2),price:2480000,life:6,loc:'OR-1',st:'ok',ctr:'保守契約あり'},
  {id:'OR-ESU-002',cat:'電気手術器',name:'電気メス',maker:'東邦メディカル',model:'TE-300',sn:'TE3-1840288',buy:ago(7,2),price:2480000,life:6,loc:'OR-2',st:'fix',ctr:'保守契約あり'},
@@ -361,8 +408,8 @@ const seed=()=>({eq:withReg([
  {id:'OR-LGT-002',cat:'無影灯',name:'無影灯（LED）',maker:'明光医機',model:'ML-LED8',sn:'ML8-04412',buy:ago(10,2),price:5200000,life:8,loc:'OR-2',st:'ok',ctr:'スポット対応'},
  {id:'OR-TBL-003',cat:'手術台',name:'電動手術台',maker:'明光医機',model:'MT-70',sn:'MT7-11873',buy:ago(6,9),price:9400000,life:8,loc:'OR-3',st:'ok',ctr:'保守契約あり'}]),
  rp:[
- {eq:'OR-ESU-002',d:ago(0,0,4),k:'修理',txt:'出力低下エラー（E-12）。メーカー点検に送付中',v:'東邦メディカル',c:0,by:'佐藤'},
- {eq:'OR-ESU-002',d:ago(1,2),k:'修理',txt:'フットスイッチ断線のため交換',v:'東邦メディカル',c:48000,by:'田中'},
+ {id:'P-ESU2-B',fl:1,eq:'OR-ESU-002',d:ago(0,0,4),k:'修理',txt:'出力低下エラー（E-12）。メーカー点検に送付中',v:'東邦メディカル',c:0,by:'佐藤'},
+ {id:'P-ESU2-A',fl:4,eq:'OR-ESU-002',d:ago(1,2),k:'修理',txt:'フットスイッチ断線のため交換',v:'東邦メディカル',c:48000,by:'田中'},
  {eq:'OR-ESU-001',d:ago(0,5),k:'点検',txt:'定期点検（年1回）異常なし',v:'東邦メディカル',c:0,by:'田中'},
  {eq:'OR-ENDO-001',d:ago(0,2,10),k:'修理',txt:'カメラヘッドのケーブル被覆破れ。ヘッド交換',v:'光陽オプティクス',c:0,by:'鈴木'},
  {eq:'OR-ENDO-001',d:ago(1,7),k:'部品交換',txt:'光源ランプ交換（使用時間 2,000h 到達）',v:'光陽オプティクス',c:0,by:'田中'},
@@ -373,7 +420,7 @@ const seed=()=>({eq:withReg([
  {eq:'OR-PMP-011',d:ago(0,1,20),k:'修理',txt:'閉塞アラームが鳴らない。部品供給終了のため修理不可',v:'中央医理化',c:15000,by:'田中'},
  {eq:'OR-LGT-002',d:ago(0,9),k:'修理',txt:'アーム固定不良。ブレーキ調整',v:'明光医機',c:62000,by:'鈴木'},
  {eq:'OR-TBL-003',d:ago(0,4,6),k:'修理',txt:'リモコンで背板が動かない。リモコン交換',v:'明光医機',c:91000,by:''}],
- rn:RNSEED(),rep:[
+ rn:RNSEED(),docs:DSEED(),rep:[
  {id:'R2',eq:'OR-ANE-003',t:`${ago(0)} 08:12`,txt:'APLバルブ（圧調整弁）の回転が固い。使用は継続中',by:'鈴木',st:'open'},
  {id:'R1',eq:'OR-LGT-002',t:`${ago(0,0,2)} 16:40`,txt:'ライトの一部が時々点滅する',by:'',st:'open'}],
  log:[
@@ -393,14 +440,14 @@ let db=null;
 const IDB={open(){return new Promise((ok,ng)=>{const r=indexedDB.open('orEquipApp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)})},
  async get(k){const d=await IDB.open();return new Promise((ok,ng)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)})},
  async set(k,v){const d=await IDB.open();return new Promise((ok,ng)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ng(t.error)})}};
-const fixDb=()=>{if(!db||!Array.isArray(db.eq))db=seed();if(!Array.isArray(db.rep))db.rep=seed().rep;if(!Array.isArray(db.log))db.log=seed().log;if(!Array.isArray(db.rn))db.rn=RNSEED();if(!db.meta)db.meta={}};
+const fixDb=()=>{if(!db||!Array.isArray(db.eq))db=seed();if(!Array.isArray(db.rep))db.rep=seed().rep;if(!Array.isArray(db.log))db.log=seed().log;if(!Array.isArray(db.rn))db.rn=RNSEED();if(!db.meta)db.meta={};migr()};
 const save=()=>{const j=JSON.stringify(db);IDB.set(KEY,j).catch(()=>{});try{localStorage.setItem(KEY,j)}catch(e){}};
 
 let cur='home',selId=null,q='',fc='',fs='',sortK='id';
 const toast=(t,k='check')=>{const e=$('toast');e.innerHTML=ic(k)+'<span></span>';e.lastChild.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
 const stTag=s=>{const x=ST[s]||ST.ok;return `<span class="tag ${x[1]}">${ic(x[2])}${x[0]}</span>`};
 const lifeBar=e=>{const a=age(e.buy),r=Math.min(1,a/e.life);return `<div class="life ${a>e.life?'over':''}"><span class="mono">${a.toFixed(1)}年</span> <span class="note">/ ${e.life}年</span><i><b style="width:${r*100}%"></b></i></div>`};
-const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['labels','ラベル','scan'],['new','新規登録','plus']];
+const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['docs','書類','file'],['labels','ラベル','scan'],['new','新規登録','plus']];
 const AV=new Set(['labels','log','new','rnnew']);
 const ROLES=['看護師','臨床工学技士'],PIN='1234';
 let me=null,editing=false,repOpen=false,pendRep=null,fails=0,lockUntil=0,idleT=0,lq='',la='';
@@ -475,6 +522,7 @@ function vHome(){
  ${isA()?bkCard():''}
  ${isA()?repCard():''}
  ${rnCard()}
+ ${flowCard()}
  <div class="cards">
   <div class="card"><h3>${ic('pie')}機器の状態</h3><div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="機器の状態の内訳"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--pn)" stroke-width="11"/>${arcs}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="500" fill="var(--ink)">${db.eq.length}</text><text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--sub)">台</text></svg>
   <ul class="lg">${seg.map(x=>`<li><i style="background:${x[2]}"></i>${x[1]}<b>${x[3]}台</b></li>`).join('')}</ul></div></div>
@@ -517,7 +565,7 @@ function vRepair(){
  ${top.map(([id,c])=>{const e=db.eq.find(x=>x.id===id);return `<div class="cost"><span>${esc(e?e.name:id)}<span class="sm mono">${esc(id)}</span></span><i style="width:${c/mx*100}%"></i><b class="mono">${yen(c)}</b></div>`}).join('')}
  <p class="note" style="margin:6px 0 0">年度別の修理費：${yrs.map(y=>`${y}年度 ${yen(db.rp.filter(r=>fy(r.d)===y).reduce((a,r)=>a+ +r.c,0))}`).join(' ／ ')}</p></div>
  <div class="pnl tw"><table class="stk rpt"><thead><tr><th>日付</th><th>機器</th><th>種別</th><th>内容</th><th class="hide-m">業者</th><th class="hide-m">記録者</th><th class="hide-s">費用</th></tr></thead><tbody>
- ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
+ ${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<tr class="rw" data-id="${esc(r.eq)}" tabindex="0"><td class="mono">${jd(r.d)}</td><td><b>${esc(e?e.name:'')}</b><span class="sm mono">${esc(r.eq)}</span></td><td>${kTag(r.k)}</td><td>${esc(r.txt)}${r.alt?`<span class="sm">代替品${esc(r.alt)}</span>`:''}${r.fl!=null&&r.fl<4?`<span class="tag am">${ic('clock')}${FST[r.fl]}</span>`:''}</td><td class="hide-m">${esc(r.v)}</td><td class="hide-m">${un(r.by)}</td><td class="n hide-s">${r.c?yen(r.c):'—'}</td></tr>`}).join('')}
  </tbody></table></div>`;
 }
 const kTag=k=>`<span class="tag ${k==='修理'?'r':k==='点検'?'b':''}">${ic(k==='修理'?'wrench':k==='点検'?'check':'box')}${esc(k)}</span>`;
@@ -569,6 +617,7 @@ function drawer(){
   <label>保守契約<select name="ctr">${['保守契約あり','フルメンテナンス','スポット対応','なし'].map(c=>`<option ${c===e.ctr?'selected':''}>${c}</option>`).join('')}</select></label>
   ${NM('修正者名')}
  </div><div class="row" style="margin-top:12px"><button class="pri">${ic('check')}保存</button><button type="button" id="ecancel">キャンセル</button></div></form>`:`<dl class="dl">${f('fac','メーカー',esc(e.maker||'—'))}${f('hash','型式',esc(e.model||'—'))}${f('hash','シリアル番号',`<span class="mono">${esc(e.sn)}</span>`)}${f('pin','設置場所',esc(e.loc||'—'))}${f('cal','購入日',`<span class="mono">${jd(e.buy)}</span>`)}${f('yen','購入価格',`<span class="mono">${e.price?yen(e.price):'—'}</span>`)}${f('clock','経過 / 耐用年数',lifeBar(e))}${f('shield','保守契約',esc(e.ctr||'—'))}${f('user','登録者',`${un(e.regBy)}${e.regAt?`<span class="sm mono">${esc(e.regAt)}</span>`:''}`)}${f('edit','最終更新',e.updBy||e.updAt?`${un(e.updBy)}<span class="sm mono">${esc(e.updAt||'')}</span>`:'—')}</dl>`}
+ ${eqDocs(e)}
  <h2>${ic('wrench')}修理・点検履歴 <span class="note" style="font-weight:400">${rs.length}件 · 費用計 ${yen(tc)}</span></h2>
  ${isA()?`<form class="box" id="rf"><div class="fg">
   <label>日付<input name="d" type="date" required value="${ds(now)}"></label>
@@ -579,13 +628,13 @@ function drawer(){
   <label>代替品 <span class="req">*</span><select name="alt" required><option value="" selected disabled>選択してください</option><option>あり</option><option>なし</option></select></label>
   ${NM('記録者名')}
  </div><div class="row" style="margin-top:12px"><button class="pri">${ic('plus')}記録を追加</button></div></form>`:''}
- <ul class="hist">${rs.map(r=>`<li><div class="ib ${r.k==='修理'?'r':r.k==='点検'?'b':''}">${ic(r.k==='修理'?'wrench':r.k==='点検'?'check':'box')}</div><div><div class="row" style="gap:8px"><b class="mono">${jd(r.d)}</b>${kTag(r.k)}<span class="note">${r.c?yen(r.c):''}</span>${r.alt?`<span class="tag">代替品${esc(r.alt)}</span>`:''}</div><p>${esc(r.txt)}</p><span class="note">${esc(r.v)} · 記録: ${un(r.by)}</span></div></li>`).join('')||'<li class="empty" style="display:block">まだ記録はありません</li>'}</ul>
+ <ul class="hist">${rs.map(r=>`<li><div class="ib ${r.k==='修理'?'r':r.k==='点検'?'b':''}">${ic(r.k==='修理'?'wrench':r.k==='点検'?'check':'box')}</div><div><div class="row" style="gap:8px"><b class="mono">${jd(r.d)}</b>${kTag(r.k)}<span class="note">${r.c?yen(r.c):''}</span>${r.alt?`<span class="tag">代替品${esc(r.alt)}</span>`:''}</div><p>${esc(r.txt)}</p>${flowHtml(r)}${recDocs(r)}<span class="note">${esc(r.v)} · 記録: ${un(r.by)}</span></div></li>`).join('')||'<li class="empty" style="display:block">まだ記録はありません</li>'}</ul>
  ${isA()&&elog.length?`<details class="lg2"><summary>${ic('clock')} この機器の変更履歴（${elog.length}件）</summary><ul class="hist">${elog.map(x=>`<li><div class="ib">${ic('clock')}</div><div><b class="mono">${esc(x.t)}</b> <span class="note">${un(x.who)}</span><p>${esc(x.act)}${x.detail?'：'+esc(x.detail):''}</p></div></li>`).join('')}</ul></details>`:''}
  </div>`;
  d.classList.add('on');
 }
 
-const R={home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels:vLabels,log:vLog,new:vNew};
+const R={docs:vDocs,home:vHome,list:vList,repair:vRepair,rental:vRental,rnnew:vRnNew,labels:vLabels,log:vLog,new:vNew};
 const ACC={'電気手術器':['本体','電源コード','フットスイッチ','対極板ケーブル','ハンドピース'],'内視鏡':['カメラヘッド','ライトガイドケーブル','電源コード','取扱説明書'],'麻酔器':['本体','呼吸回路','ガスホース一式','電源コード'],'ポンプ':['本体','電源コード','ポールクランプ'],'無影灯':['本体','ハンドル','電源コード'],'手術台':['本体','リモコン','付属パッド一式'],'その他':['本体','電源コード','取扱説明書']};
 const KINDS=['修理の代替機','デモ機','短期レンタル','他部署からの借用'];
 const LOCS=['OR-1','OR-2','OR-3','OR-4','OR-5','OR-6','器材庫','ME室','回復室'];
@@ -678,6 +727,7 @@ function drawerRn(d){
  <dl class="dl">${f('link','代わりに使っている機器',own?`<button class="lnk" data-open="${esc(own.id)}">${esc(own.id)} ${esc(own.name)}</button><span class="sm">${ST[own.st][0]}</span>`:'なし')}${f('fac','業者 / 担当',`${esc(r.maker)}${r.contact?' '+esc(r.contact):''}`)}${f('hash','型式 / シリアル',`<span class="mono">${esc(r.model||'—')} / ${esc(r.sn)}</span>`)}${f('cal','受取日 / 受取者',`<span class="mono">${jd(r.recv)}</span><span class="sm">${un(r.recvBy)}</span>`)}${f('clock','返却予定日',due)}${r.st==='done'?f('ret','返却',`<span class="mono">${jd(r.ret?.d)}</span><span class="sm">${un(r.ret?.by)} → ${esc(r.ret?.vrep||'')} · 伝票 ${esc(r.ret?.slip||'')}</span>`):f('pin','現在の場所 / 最終確認',`${esc(r.loc||'—')}<span class="sm">${r.seen?esc(r.seen)+' · '+un(r.seenBy):'確認なし'}</span>`)}</dl>
  ${r.ret?.miss?`<div class="rep"><span class="note">${ic('alert')}返却時の不足・破損</span><p>${esc(r.ret.miss)}</p></div>`:''}
  <p class="sec">${ic('box')}付属品（${r.acc.length}点）</p><ul class="accl">${r.acc.map(a=>`<li>${ic('check')}${esc(a)}</li>`).join('')}</ul>
+ ${docSec('rn',r.id,r.id)}
  <h2>${ic('clock')}所在・対応の履歴</h2>
  <ul class="hist">${r.hist.map(x=>`<li><div class="ib ${x.act==='返却'?'b':''}">${ic(x.act==='所在確認'?'pin':x.act==='受取'?'truck':x.act==='返却'?'ret':'clock')}</div><div><div class="row" style="gap:8px"><b class="mono">${esc(x.t)}</b><span class="tag">${esc(x.act)}</span></div><p>${esc(x.detail||'')}</p><span class="note">${un(x.who)}</span></div></li>`).join('')}</ul>
  </div>`;
@@ -707,10 +757,157 @@ function rnSubmit(fid,f,form){
  r.st='done';r.ret={d:f.d,by:w,vrep:f.vrep.trim(),slip:f.slip.trim(),miss:miss||''};r.loc='';
  const det=`業者受取 ${r.ret.vrep} / 伝票 ${r.ret.slip}${miss?' / 不足: '+miss:''}`;r.hist.unshift({t:stamp(),who:w,act:'返却',detail:det});logx('代替機を返却',r.id,det,w);rnRet=false;save();render();toast('返却済みにしました','ret');return true}
 
+/* ===== 書類（PDF）管理 ===== */
+const DK={model:['取扱説明書','医療機器添付文書','カタログ','点検マニュアル','その他'],unit:['保守契約書','購入時の見積書・納品書','点検記録表','その他'],rec:['見積書','修理報告書','請求書','点検報告書','その他'],rn:['借用書','受領書','返却伝票','その他']};
+const SCP={model:'型式共通',unit:'この機器だけ',rec:'修理記録',rn:'代替機'};
+const MAXMB=30;
+const FLOW=['見積受領','院内承認','修理','報告書'];
+const FST=['見積待ち','院内承認待ち','修理中','報告書待ち','完了'];
+const FNX=['見積書を受け取った','院内承認が下りた','修理が終わった','報告書を受け取った'];
+const mkey=e=>`${e.maker||''}|${e.model||''}`;
+const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':(n?Math.max(1,Math.round(n/1024)):0)+' KB';
+let dq='',dk='';
+function migr(){if(!db)return;if(!Array.isArray(db.docs))db.docs=DSEED();if(!Array.isArray(db.rp))db.rp=[];db.rp.forEach((r,i)=>{if(!r.id)r.id='P0-'+i+'-'+r.eq})}
+if(typeof db!=='undefined'&&db&&db.eq)migr();
+// 書類ファイルの保存先（端末の中の IndexedDB）
+const FS=(()=>{const mem=new Map();let dp=null;const op=()=>dp||(dp=new Promise((ok,ng)=>{try{const r=indexedDB.open('orEquipFiles',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(x){ng(x)}}));
+ const tx=(m,fn)=>op().then(d=>new Promise((ok,ng)=>{const t=d.transaction('f',m);const q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ng(t.error);t.onabort=()=>ng(t.error)}));
+ return{put:(k,v)=>op().then(()=>tx('readwrite',s=>s.put(v,k)),()=>{mem.set(k,v)}),
+  get:k=>mem.has(k)?Promise.resolve(mem.get(k)):tx('readonly',s=>s.get(k)).catch(()=>undefined),
+  del:k=>{mem.delete(k);return tx('readwrite',s=>s.delete(k)).catch(()=>{})},
+  clear:()=>{mem.clear();return tx('readwrite',s=>s.clear()).catch(()=>{})},
+  keys:()=>tx('readonly',s=>s.getAllKeys()).catch(()=>[...mem.keys()])}})();
+const docsOf=(sc,ref)=>db.docs.filter(d=>d.scope===sc&&d.ref===ref).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+const docMeta=d=>`${esc(d.kind)} · ${jd(d.date)}${d.amt?' · '+yen(d.amt):''}${d.size?' · '+mb(d.size):''}`;
+const docRow=(d,extra='')=>`<button type="button" class="doc" data-doc="${esc(d.id)}"><span class="fi">${ic('file')}<i>PDF</i></span><span><b>${esc(d.name)}</b><small>${docMeta(d)}</small>${extra}</span></button>`;
+const missRow=(k,t)=>`<div class="doc miss"><span class="fi">${ic('file')}<i>未登録</i></span><span><b>${esc(k)}</b><small>${esc(t)}</small></span></div>`;
+function docTarget(d){if(d.scope==='model'){const[mk,md]=d.ref.split('|');return `型式 ${md||'—'}（${mk||'—'}）共通`}
+ if(d.scope==='unit'){const e=db.eq.find(x=>x.id===d.ref);return `${d.ref} ${e?e.name:''}`}
+ if(d.scope==='rec'){const r=db.rp.find(x=>x.id===d.ref);return r?`${r.eq} の${r.k}（${jd(r.d)}）`:'修理記録（削除済み）'}
+ const r=db.rn.find(x=>x.id===d.ref);return `${d.ref} ${r?r.name:''}`}
+function eqDocs(e){const k=mkey(e);const M=docsOf('model',k),U=docsOf('unit',e.id);const n=db.eq.filter(x=>mkey(x)===k).length;
+ const needCtr=/保守契約|フル/.test(e.ctr||'')&&!U.some(d=>d.kind==='保守契約書');
+ return `<div class="shd" style="margin-top:18px"><p class="sec">${ic('file')}書類（${M.length+U.length}件）</p>${isA()?`<button class="ghost" data-dadd="eq|${esc(e.id)}">${ic('plus')}書類を追加</button>`:''}</div>
+ <p class="dsub">型式 ${esc(e.model||'—')} 共通${n>1?`（同じ型式の${n}台で共有）`:''}</p>
+ <div class="dl2">${M.map(d=>docRow(d)).join('')}${M.some(d=>d.kind==='医療機器添付文書')?'':missRow('医療機器添付文書','最新版を登録してください')}</div>
+ <p class="dsub">この機器だけ</p>
+ <div class="dl2" style="margin-bottom:18px">${U.map(d=>docRow(d)).join('')}${needCtr?missRow('保守契約書','保守契約ありの機器です。契約書を登録してください'):(U.length?'':'<p class="note" style="margin:0">ありません</p>')}</div>`}
+function docSec(sc,ref,ctx){const L=docsOf(sc,ref);return `<div class="shd" style="margin-top:18px"><p class="sec">${ic('file')}書類（${L.length}件）</p>${isA()?`<button class="ghost" data-dadd="${sc}|${esc(ref)}|${esc(ctx||'')}">${ic('plus')}書類を追加</button>`:''}</div><div class="dl2" style="margin-bottom:18px">${L.map(d=>docRow(d)).join('')||'<p class="note" style="margin:0">ありません（借用書・受領書などを登録できます）</p>'}</div>`}
+function flowHtml(r){if(r.fl==null||r.k!=='修理')return '';return `<div class="step rf" aria-label="修理の進み具合">${FLOW.map((x,i)=>`<span class="${i<r.fl?'d':''} ${i===r.fl?'n':''}">${x}</span>`).join('')}</div>${isA()&&r.fl<4?`<div class="flb"><button class="ghost" data-fl="${esc(r.id)}">${ic('check')}${FNX[r.fl]}</button></div>`:''}`}
+function recDocs(r){const L=docsOf('rec',r.id);const miss=r.fl!=null&&r.fl<4&&r.k==='修理';
+ const chip=d=>`<button type="button" class="dchip" data-doc="${esc(d.id)}">${ic('file')}${esc(d.kind)}${d.amt?' '+yen(d.amt):''}</button>`;
+ const parts=L.map(chip);if(miss&&!L.some(d=>d.kind==='見積書'))parts.push(`<span class="dchip miss">${ic('file')}見積書（未着）</span>`);if(miss&&!L.some(d=>d.kind==='修理報告書'))parts.push(`<span class="dchip miss">${ic('file')}修理報告書（未着）</span>`);
+ if(isA())parts.push(`<button type="button" class="dchip add" data-dadd="rec|${esc(r.id)}|${esc(r.eq)}">${ic('plus')}書類を添付</button>`);
+ return parts.length?`<div class="dchips">${parts.join('')}</div>`:''}
+function flowCard(){const L=db.rp.filter(r=>r.k==='修理'&&r.fl!=null&&r.fl<4).sort((a,b)=>a.d.localeCompare(b.d));if(!L.length)return '';
+ return `<div class="card" style="margin-bottom:18px"><h3>${ic('wrench')}進行中の修理<span class="tag">${L.length}件</span></h3><ul class="mini">${L.map(r=>{const e=db.eq.find(x=>x.id===r.eq);const days=Math.round((pd(ds(now))-pd(r.d))/864e5);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div><span class="tag am">${ic('clock')}${FST[r.fl]}</span><span class="note mono">${days}日目</span></li>`}).join('')}</ul></div>`}
+function vDocs(){const s=dq.trim().toLowerCase();
+ const L=db.docs.filter(d=>(!dk||d.kind===dk)&&(!s||[d.name,d.kind,docTarget(d),d.by].join(' ').toLowerCase().includes(s))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const kinds=[...new Set(Object.values(DK).flat())].filter(k=>db.docs.some(d=>d.kind===k));
+ const local=db.docs.filter(d=>!d.url).reduce((a,d)=>a+(d.size||0),0);
+ setTimeout(()=>{const el=$('dstor');if(!el||!navigator.storage?.estimate)return;navigator.storage.estimate().then(x=>{const el2=$('dstor');if(el2&&x.quota)el2.innerHTML=`${ic('box')}この端末の保存容量：使用 ${mb(x.usage||0)} / 上限の目安 ${mb(x.quota)}`}).catch(()=>{})},0);
+ return `<div class="hd"><div><h1>書類</h1><p class="lead">取扱説明書・添付文書・カタログ・見積書・修理報告書などのPDF。押すとビューアーで開きます。</p></div></div>
+ <div class="pnl" style="padding:14px 16px;margin-bottom:14px"><div class="fb" style="display:flex;flex-wrap:wrap;gap:10px"><div class="sch" style="flex:1 1 240px">${ic('search')}<input id="dq" value="${esc(dq)}" placeholder="書類名・機器・登録者で検索" autocomplete="off" aria-label="書類を検索"></div>
+ <select id="dk" aria-label="種類" style="width:auto;flex:0 1 220px"><option value="">すべての種類</option>${kinds.map(k=>`<option ${k===dk?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+ <div class="dstor note" style="margin-top:10px"><span>${ic('file')}登録 ${db.docs.length}件（この端末に保存した書類 ${mb(local)}）</span><span id="dstor"></span><span>1ファイル ${MAXMB} MBまで</span></div></div>
+ <div class="dl2">${L.map(d=>docRow(d,`<small>${ic('link')} ${esc(docTarget(d))} · 登録 ${d.by?esc(d.by):'不明'}</small>`)).join('')||'<p class="note">該当する書類はありません</p>'}</div>
+ ${isA()?'':`<p class="note" style="margin-top:14px">${ic('lock')} 書類の登録・削除は管理者が行います。</p>`}`}
+// ---- ビューアー（pdf.js）
+const loadPdf=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='lib/pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';ok()};sc.onerror=ng;document.head.appendChild(sc)});
+async function docBytes(d){if(d.url){const r=await fetch(d.url);if(!r.ok)throw new Error('fetch');return new Uint8Array(await r.arrayBuffer())}const b=await FS.get(d.id);if(!b)throw new Error('nofile');return new Uint8Array(b instanceof Blob?await b.arrayBuffer():b)}
+let pvEl=null,pvD=null,pvPdf=null,pvScale=1,pvFit=true,pvCur=1,pvTok=0,pvObs=null,pvRT=0;
+function pvBox(){if(pvEl)return pvEl;pvEl=document.createElement('div');pvEl.id='pv';pvEl.setAttribute('role','dialog');pvEl.setAttribute('aria-modal','true');pvEl.setAttribute('aria-label','書類ビューアー');document.body.appendChild(pvEl);
+ pvEl.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const a=b.dataset.pv;
+  if(a==='x')pvClose();else if(a==='prev')pvGo(pvCur-1);else if(a==='next')pvGo(pvCur+1);
+  else if(a==='zi'&&pvPdf){pvFit=false;pvScale=Math.min(pvScale*1.25,4);pvDraw()}else if(a==='zo'&&pvPdf){pvFit=false;pvScale=Math.max(pvScale/1.25,.3);pvDraw()}else if(a==='fit'&&pvPdf){pvFit=true;pvDraw()}
+  else if(a==='del')docDel(pvD)});
+ window.addEventListener('resize',()=>{if(pvPdf&&pvFit&&pvEl.classList.contains('on')){clearTimeout(pvRT);pvRT=setTimeout(pvDraw,250)}});
+ document.addEventListener('keydown',e=>{if(!pvEl.classList.contains('on'))return;if(e.key==='Escape'){e.stopImmediatePropagation();pvClose()}else if(e.key==='ArrowRight'||e.key==='PageDown')pvGo(pvCur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')pvGo(pvCur-1)},true);
+ return pvEl}
+async function openDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;pvD=d;const o=pvBox();
+ o.innerHTML=`<div class="vbar"><div class="t"><b>${esc(d.name)}</b><small>${docMeta(d)} · 登録 ${d.by?esc(d.by):'不明'}</small></div><button data-pv="prev" aria-label="前のページ">‹</button><span class="pg" id="pvpg">–</span><button data-pv="next" aria-label="次のページ">›</button><button data-pv="zo" aria-label="縮小">${ic('minus')}</button><button data-pv="fit" class="fit">幅に合わせる</button><button data-pv="zi" aria-label="拡大">${ic('plus')}</button>${isA()?`<button data-pv="del" aria-label="この書類を削除" title="この書類を削除">${ic('trash')}</button>`:''}<button data-pv="x" id="pvx" aria-label="閉じる">${ic('x')}</button></div><div class="vpages" id="pvp"><div class="vmsg">読み込み中…</div></div>`;
+ o.classList.add('on');document.body.style.overflow='hidden';$('pvx').focus();
+ $('pvp').addEventListener('scroll',()=>{const box=$('pvp');if(!box)return;const mid=box.scrollTop+box.clientHeight/3;let p=1;box.querySelectorAll('canvas').forEach(c=>{if(c.offsetTop<=mid)p=+c.dataset.p});if(p!==pvCur){pvCur=p;pvUpd()}},{passive:true});
+ const tok=++pvTok;
+ try{await loadPdf();const data=await docBytes(d);const p=await pdfjsLib.getDocument({data}).promise;if(tok!==pvTok){p.destroy();return}pvPdf=p;pvFit=true;pvCur=1;await pvDraw()}
+ catch(x){if(tok!==pvTok)return;const b=$('pvp');if(b)b.innerHTML=`<div class="vmsg">${x&&x.message==='nofile'?'この端末には、この書類のファイルがありません。<br>「書類も含めたバックアップ」から戻すと開けます。':'この書類を開けませんでした。'}</div>`}}
+async function pvDraw(){const box=$('pvp');if(!box||!pvPdf)return;const tok=pvTok;const W=Math.max(200,Math.min(box.clientWidth-24,1100));
+ const p1=await pvPdf.getPage(1);if(pvFit)pvScale=W/p1.getViewport({scale:1}).width;if(tok!==pvTok)return;
+ const keep=pvCur;box.innerHTML='';pvObs&&pvObs.disconnect();
+ pvObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){pvObs.unobserve(en.target);pvPaint(en.target,tok)}}),{root:box,rootMargin:'800px 0px'});
+ for(let i=1;i<=pvPdf.numPages;i++){const pg=await pvPdf.getPage(i);if(tok!==pvTok)return;const vp=pg.getViewport({scale:pvScale});const c=document.createElement('canvas');c.dataset.p=i;c.style.width=Math.floor(vp.width)+'px';c.style.height=Math.floor(vp.height)+'px';box.appendChild(c);pvObs.observe(c)}
+ pvUpd();if(keep>1)pvGo(keep,true)}
+async function pvPaint(c,tok){if(!pvPdf||tok!==pvTok)return;const pg=await pvPdf.getPage(+c.dataset.p);const base=pg.getViewport({scale:pvScale});let dpr=Math.min(window.devicePixelRatio||1,2);const lim=16e6;if(base.width*base.height*dpr*dpr>lim)dpr=Math.max(.5,Math.sqrt(lim/(base.width*base.height)));const vp=pg.getViewport({scale:pvScale*dpr});c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(x){}}
+function pvUpd(){const e=$('pvpg');if(e)e.textContent=`${pvCur} / ${pvPdf?pvPdf.numPages:'–'}`}
+function pvGo(n,inst){if(!pvPdf)return;pvCur=Math.max(1,Math.min(pvPdf.numPages,n));const box=$('pvp');const c=box&&box.querySelector(`canvas[data-p="${pvCur}"]`);if(c)box.scrollTo({top:c.offsetTop-14,behavior:inst?'auto':'smooth'});pvUpd()}
+function pvClose(){if(!pvEl)return;pvTok++;pvObs&&pvObs.disconnect();if(pvPdf){pvPdf.destroy();pvPdf=null}pvEl.classList.remove('on');pvEl.innerHTML='';document.body.style.overflow=''}
+// ---- 削除・進み具合
+function docDel(d){if(!d||!isA())return;pvClose();askName('書類を削除',`「${d.name}」（${d.kind}）を削除します。元に戻せません。`,nm=>{const w=WHO(nm);db.docs=db.docs.filter(x=>x.id!==d.id);if(!d.url)FS.del(d.id);logx('書類を削除',d.eq||'',`${SCP[d.scope]}：${d.kind}「${d.name}」`,w);save();render();toast('書類を削除しました','trash')})}
+function flowNext(id){const r=db.rp.find(x=>x.id===id);if(!r||r.fl==null||r.fl>=4||!isA())return;const st=FLOW[r.fl];
+ askName(FNX[r.fl],`${jd(r.d)} ${r.txt}\n「${st}」を完了にして、次の段階へ進めます。`,nm=>{const w=WHO(nm);r.fl++;logx('修理の進み具合を更新',r.eq,`${st} 完了 → ${FST[r.fl]}`,w);save();render();toast(r.fl>=4?'この修理はすべて完了しました':`「${st}」を完了にしました`)})}
+// ---- 追加ダイアログ
+let dCtx=null,dFile=null,dShots=[];
+const kindOpts=sc=>DK[sc].map(k=>`<option>${k}</option>`).join('');
+function docDlg(spec){if(!isA())return;const[sc0,ref,ctx]=spec.split('|');dFile=null;dShots.forEach(x=>URL.revokeObjectURL(x.url));dShots=[];
+ let head='',sc=sc0;
+ if(sc0==='eq'){const e=db.eq.find(x=>x.id===ref);if(!e)return;const n=db.eq.filter(x=>mkey(x)===mkey(e)).length;sc='model';dCtx={sc0,e,eq:e.id};
+  head=`<label>紐づけ先<select name="sc" id="dsc"><option value="model">型式 ${esc(e.model||'—')} 共通（同じ型式 ${n}台で共有）</option><option value="unit">この機器だけ（${esc(e.id)}）</option></select></label>`}
+ else if(sc0==='rec'){const r=db.rp.find(x=>x.id===ref);if(!r)return;dCtx={sc0,ref,eq:r.eq,r};head=`<p class="note" style="margin:10px 0 0">紐づけ先：${esc(r.eq)} の${esc(r.k)}（${jd(r.d)}）${esc(r.txt)}</p>`}
+ else{const r=db.rn.find(x=>x.id===ref);if(!r)return;dCtx={sc0,ref,eq:r.id};head=`<p class="note" style="margin:10px 0 0">紐づけ先：代替機 ${esc(r.id)} ${esc(r.name)}</p>`}
+ const o=$('ov');o.innerHTML=`<form class="dlg dw" id="docf" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${ic('up')}書類を追加</h2>${head}
+ <label>種類<select name="kind" id="dkind">${kindOpts(sc)}</select></label>
+ <label>書類名 <span class="req">*</span><input name="name" id="dname" required autocomplete="off" placeholder="例：御見積書 No.1234"></label>
+ <div class="two"><label>書類の日付<input type="date" name="date" value="${ds(now)}"></label><label>金額（円）<input type="number" name="amt" min="0" step="1" inputmode="numeric" placeholder="見積書・請求書"></label></div>
+ <div class="dpick"><div class="row"><label class="fbtn pri">${ic('file')}PDFを選ぶ<input type="file" id="dpdf" accept="application/pdf,.pdf"></label><label class="fbtn">${ic('cam2')}<span id="dcaml">撮影してPDFに</span><input type="file" id="dcam" accept="image/*" capture="environment"></label></div><div class="thumbs" id="dth"></div><span class="note" id="dsel" style="margin:0">紙の書類は1ページずつ撮影できます。1ファイル${MAXMB}MBまで</span></div>
+ <label>登録者名 <span class="req">*</span><input name="who" required autocomplete="off" placeholder="氏名を入力"></label>
+ <div class="err" id="derr" role="alert"></div>
+ <div class="row" style="margin-top:12px"><button class="pri" id="dok" style="flex:1;justify-content:center">${ic('check')}登録する</button><button type="button" id="pcancel">キャンセル</button></div></form>`;o.classList.add('on')}
+function dSel(){const t=$('dsel'),th=$('dth');if(!t)return;th.innerHTML=dShots.map((x,i)=>`<img src="${x.url}" alt="${i+1}ページ目">`).join('');
+ if(dShots.length){t.innerHTML=`撮影 ${dShots.length}ページ（登録するときに1つのPDFにまとめます） <button type="button" class="ghost" id="dclr">撮り直す</button>`;$('dcaml').textContent='次のページを撮影'}
+ else if(dFile){t.textContent=`${dFile.name}（${mb(dFile.size)}）`;$('dcaml').textContent='撮影してPDFに'}
+ else{t.textContent=`紙の書類は1ページずつ撮影できます。1ファイル${MAXMB}MBまで`;$('dcaml').textContent='撮影してPDFに'}}
+$('ov').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='dsc'){$('dkind').innerHTML=kindOpts(t.value);return}
+ if(t.id==='dpdf'){const f=t.files[0];t.value='';if(!f)return;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){$('derr').textContent='PDFファイルを選んでください';return}dFile=f;dShots.forEach(x=>URL.revokeObjectURL(x.url));dShots=[];$('derr').textContent='';const n=$('dname');if(!n.value)n.value=f.name.replace(/\.pdf$/i,'');dSel();return}
+ if(t.id==='dcam'){const fs=[...t.files];t.value='';if(!fs.length)return;dFile=null;fs.forEach(f=>dShots.push({f,url:URL.createObjectURL(f)}));$('derr').textContent='';dSel();return}});
+$('ov').addEventListener('click',e=>{if(e.target.closest('#dclr')){dShots.forEach(x=>URL.revokeObjectURL(x.url));dShots=[];dSel()}});
+const ldImg=f=>new Promise((ok,ng)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),0)};im.onerror=()=>{URL.revokeObjectURL(u);ng(new Error('img'))};im.src=u});
+async function shotsToPdf(shots){const pages=[];for(const s of shots){const im=await ldImg(s.f);const sc=Math.min(1,1754/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));pages.push({w:c.width,h:c.height,b:new Uint8Array(await b.arrayBuffer())})}
+ const en=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?en.encode(x):x;parts.push(b);len+=b.length};
+ const obj=(id,fn)=>{off[id]=len;put(`${id} 0 obj\n`);fn();put('\nendobj\n')};
+ put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');const n=pages.length;
+ obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${n} >>`));
+ pages.forEach((pg,i)=>{const id=3+i*3,W=595.28,H=+(W*pg.h/pg.w).toFixed(2),cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(id,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${id+2} 0 R >> >> /Contents ${id+1} 0 R >>`));
+  obj(id+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  obj(id+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.b.length} >>\nstream\n`);put(pg.b);put('\nendstream')})});
+ const tot=3+n*3,xr=len;let x=`xref\n0 ${tot}\n0000000000 65535 f \n`;for(let i=1;i<tot;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';put(x+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'})}
+let dBusy=false;
+async function docSubmit(f){if(dBusy||!dCtx)return;const fd=Object.fromEntries(new FormData(f));const er=$('derr');const nm=String(fd.who||'').trim(),name=String(fd.name||'').trim();
+ if(!isA()){closeLogin();return}if(!name||!nm){er.textContent='書類名と登録者名を入力してください';return}
+ if(!dFile&&!dShots.length){er.textContent='PDFを選ぶか、書類を撮影してください';return}
+ dBusy=true;$('dok').disabled=true;try{
+ let blob=dFile;if(dShots.length){er.textContent='PDFにまとめています…';blob=await shotsToPdf(dShots)}
+ if(blob.size>MAXMB*1048576){er.textContent=`ファイルが大きすぎます（${mb(blob.size)}）。1ファイル${MAXMB}MBまでです`;return}
+ const sc=dCtx.sc0==='eq'?fd.sc:dCtx.sc0;const ref=sc==='model'?mkey(dCtx.e):sc==='unit'?dCtx.e.id:dCtx.ref;
+ const id='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ try{await FS.put(id,await blob.arrayBuffer())}catch(x){er.textContent='保存できませんでした。端末の空き容量を確認してください';return}
+ const w=WHO(nm);const d={id,scope:sc,ref,eq:dCtx.eq,kind:fd.kind,name,date:fd.date||ds(now),amt:+fd.amt||0,by:w,at:stamp(),size:blob.size,pages:dShots.length||undefined};db.docs.push(d);
+ let adv='';if(sc==='rec'&&dCtx.r&&dCtx.r.fl!=null){const r=dCtx.r;if(d.kind==='見積書'&&r.fl<1){r.fl=1;adv='見積受領'}else if(d.kind==='修理報告書'&&r.fl<4){r.fl=4;adv='報告書受領（修理完了）'}}
+ logx('書類を登録',dCtx.eq,`${SCP[sc]}：${d.kind}「${d.name}」${d.amt?' '+yen(d.amt):''} / ${mb(d.size)}${dShots.length?' / 撮影'+dShots.length+'ページ':''}`,w);
+ if(adv)logx('修理の進み具合を更新',dCtx.eq,`${adv}（書類の登録による）`,w);
+ dShots.forEach(x=>URL.revokeObjectURL(x.url));dShots=[];dFile=null;save();closeLogin();render();toast(adv?`書類を登録し、進み具合を「${adv}」まで進めました`:'書類を登録しました','file')}
+ finally{dBusy=false;const b=$('dok');if(b)b.disabled=false}}
+function docClick(t){const o=t.closest('[data-doc]');if(o){openDoc(o.dataset.doc);return true}
+ const a=t.closest('[data-dadd]');if(a){docDlg(a.dataset.dadd);return true}
+ const fl=t.closest('[data-fl]');if(fl){flowNext(fl.dataset.fl);return true}
+ return false}
 function render(){
- $('nav').innerHTML=`<div class="logo" title="手術室 機器台帳">${ic('logo')}</div><div class="rail">`+views.filter(v=>isA()||!AV.has(v[0])).map(([k,n,i])=>(k==='labels'?'<hr>':'')+`<a href="#${k}" class="${k===cur?'on':''}" data-tip="${n}" aria-label="${n}">${ic(i)}<span>${n.split('・')[0]}</span></a>`).join('')+'</div>';
+ $('nav').innerHTML=`<div class="logo" title="手術室 機器台帳">${ic('logo')}</div><div class="rail">`+views.filter(v=>isA()||!AV.has(v[0])).map(([k,n,i])=>(k==='labels'?'<hr>':'')+`<a href="#${k}" class="${k===cur?'on':''}" data-tip="${n}" aria-label="${n}">${ic(i)}<span>${isA()?({'機器台帳':'台帳','修理履歴':'修理','変更履歴':'履歴','新規登録':'登録'})[n]||n.split('・')[0]:n.split('・')[0]}</span></a>`).join('')+'</div>';
  const a=document.activeElement?.id;$('main').innerHTML=modebar()+R[cur]();
- if(a==='q'||a==='lq'){const x=$(a);x.focus();x.setSelectionRange(x.value.length,x.value.length)}
+ if(a==='q'||a==='lq'||a==='dq'){const x=$(a);x.focus();x.setSelectionRange(x.value.length,x.value.length)}
  drawer();
  paint();
 }
@@ -720,19 +917,20 @@ window.addEventListener('hashchange',route);
 const open=id=>{selId=id;editing=false;repOpen=false;pendRep=null;rnRet=false;rnEdit=false;render()};
 $('main').addEventListener('click',e=>{
  if(appClick(e.target))return;
+ if(docClick(e.target))return;
  const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='rnnew'&&!g.closest('#dr'))rnFor='';location.hash=g.dataset.go;return}
  const tr=e.target.closest('tr.rw,.mini li[data-id],.lbls .lbl');if(tr){open(tr.dataset.id);return}
  if(e.target.closest('#login')){showLogin();return}
  if(e.target.closest('#logout')){logout(false);return}
  if(e.target.closest('#thm')){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('orEquipTheme',theme)}catch(x){}applyTheme();render();return}
- if(e.target.closest('#reset')){if(!isA())return;db=seed();logx('サンプルデータに戻す');save();selId=null;render();toast('サンプルデータに戻しました','undo');return}
+ if(e.target.closest('#reset')){if(!isA())return;FS.clear();db=seed();logx('サンプルデータに戻す');save();selId=null;render();toast('サンプルデータに戻しました','undo');return}
  if(e.target.closest('#csv')&&isA()){logx('一覧をコピー','','Excel用に全'+db.eq.length+'件');save();const h=['管理番号','分類','機器名','メーカー','型式','シリアル番号','購入日','購入価格','耐用年数','設置場所','状態','保守契約'];
   const t=[h,...db.eq.map(x=>[x.id,x.cat,x.name,x.maker,x.model,x.sn,x.buy,x.price,x.life,x.loc,ST[x.st][0],x.ctr])].map(r=>r.join('\t')).join('\n');
   navigator.clipboard.writeText(t).then(()=>toast('コピーしました。Excelに貼り付けできます','copy'),()=>toast('コピーできませんでした','alert'))}
 });
 $('main').addEventListener('keydown',e=>{const tr=e.target.closest('tr.rw,.mini li[data-id],.lbls .lbl');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(tr.dataset.id)}});
-$('main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}else if(e.target.id==='lq'){lq=e.target.value;render()}});
-$('main').addEventListener('change',e=>{const t=e.target;if(t.id==='ncat'){$('nid').value=nextId(t.value);return}if(t.id==='rncat'){$('rnacc').value=(ACC[t.value]||ACC['その他']).join('\n');return}if(t.id==='rnfor'){const q=db.eq.find(x=>x.id===t.value);if(q){const f=t.form;f.cat.value=q.cat;f.name.value=q.name+'（代替機）';f.maker.value=q.maker||'';$('rnacc').value=(ACC[q.cat]||ACC['その他']).join('\n')}return}if(t.id==='rsf'){rsf=t.value;render();return}if(t.id==='fc')fc=t.value;else if(t.id==='fs')fs=t.value;else if(t.id==='sk')sortK=t.value;else if(t.id==='per')per=+t.value;else if(t.id==='la')la=t.value;else return;render()});
+$('main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}else if(e.target.id==='lq'){lq=e.target.value;render()}else if(e.target.id==='dq'){dq=e.target.value;render()}});
+$('main').addEventListener('change',e=>{const t=e.target;if(t.id==='ncat'){$('nid').value=nextId(t.value);return}if(t.id==='rncat'){$('rnacc').value=(ACC[t.value]||ACC['その他']).join('\n');return}if(t.id==='rnfor'){const q=db.eq.find(x=>x.id===t.value);if(q){const f=t.form;f.cat.value=q.cat;f.name.value=q.name+'（代替機）';f.maker.value=q.maker||'';$('rnacc').value=(ACC[q.cat]||ACC['その他']).join('\n')}return}if(t.id==='rsf'){rsf=t.value;render();return}if(t.id==='fc')fc=t.value;else if(t.id==='fs')fs=t.value;else if(t.id==='sk')sortK=t.value;else if(t.id==='per')per=+t.value;else if(t.id==='la')la=t.value;else if(t.id==='dk')dk=t.value;else return;render()});
 $('main').addEventListener('submit',e=>{
  const fid=e.target.getAttribute('id');
  if(fid==='scanf'){e.preventDefault();const i=$('scanin');const v=i.value;i.value='';if(v.trim())scan(v);return}
@@ -743,6 +941,7 @@ $('main').addEventListener('submit',e=>{
 });
 $('dr').addEventListener('click',e=>{
  const t=e.target;
+ if(docClick(t))return;
  if(rnClick(t))return;
  if(t.closest('#cls')){selId=null;editing=false;repOpen=false;pendRep=null;render();return}
  if(t.closest('#repopen')){repOpen=true;render();setTimeout(()=>$('repf')?.txt.focus(),0);return}
@@ -759,7 +958,7 @@ $('dr').addEventListener('submit',e=>{
  if(rnSubmit(fid,f,e.target))return;
  if(fid==='repf'){const txt=f.txt.trim();if(!txt)return;const id='R'+Date.now();const nm=f.who.trim();if(!nm)return;db.rep.unshift({id,eq:selId,t:stamp(),txt,by:WHO(nm),st:'open'});logx('不具合報告',selId,txt,WHO(nm));save();repOpen=false;render();toast('管理者に報告しました。対応をお待ちください','flag');return}
  if(!isA())return;
- if(fid==='rf'){const nm=f.who.trim();if(!nm)return;const w=WHO(nm);db.rp.push({eq:selId,d:f.d,k:f.k,txt:f.txt.trim(),v:f.v.trim(),c:+f.c||0,alt:f.alt||'',by:w});logx('修理・点検を記録',selId,`${f.k}：${f.txt.trim()}${+f.c?' / '+yen(+f.c):''}${f.alt?' / 代替品'+f.alt:''}`,w);
+ if(fid==='rf'){const nm=f.who.trim();if(!nm)return;const w=WHO(nm);db.rp.push({id:'P'+Date.now().toString(36),fl:f.k==='修理'?0:undefined,eq:selId,d:f.d,k:f.k,txt:f.txt.trim(),v:f.v.trim(),c:+f.c||0,alt:f.alt||'',by:w});logx('修理・点検を記録',selId,`${f.k}：${f.txt.trim()}${+f.c?' / '+yen(+f.c):''}${f.alt?' / 代替品'+f.alt:''}`,w);
   if(pendRep){const r=db.rep.find(x=>x.id===pendRep);if(r){r.st='done';r.doneBy=w;logx('不具合報告を対応済みに',r.eq,r.txt,w)}pendRep=null}
   save();render();toast(f.alt==='あり'&&!db.rn.some(r=>r.for===selId&&r.st!=='done')?'履歴を追加しました。代替品は「この機器の代替機を受け取る」から登録してください':'履歴を追加しました',f.alt==='あり'?'truck':'check');return}
  if(fid==='ef'){if(!f.who.trim())return;const x=db.eq.find(y=>y.id===selId);const L={name:'機器名',maker:'メーカー',model:'型式',sn:'シリアル番号',loc:'設置場所',buy:'購入日',price:'購入価格',life:'耐用年数',ctr:'保守契約'};const ch=[];
@@ -767,7 +966,7 @@ $('dr').addEventListener('submit',e=>{
   editing=false;if(ch.length){const w=WHO(f.who.trim());x.updBy=w;x.updAt=stamp();logx('情報を修正',x.id,ch.join(' / '),w);save();toast('機器情報を修正しました')}else toast('変更はありません','check');render();return}
 });
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('#pcancel')){const had=nmCb;nmCb=null;closeLogin();if(had)render()}});
-$('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
+$('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='docf'){docSubmit(e.target);return}if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
  if(t<lockUntil){er.textContent=`しばらくお待ちください（残り${Math.ceil((lockUntil-t)/1000)}秒）`;return}
  if(v===PIN){me={role:e.target.querySelector('input[name=role]:checked').value};fails=0;logx('ログイン');save();closeLogin();armIdle();render();toast(`${me.role}としてログインしました。管理者モードです`,'shield');return}
  fails++;logx('ログイン失敗','','PIN誤り','不明');save();$('pin').value='';
@@ -784,20 +983,46 @@ document.addEventListener('keydown',e=>{
 
 /* ===== アプリ版の追加機能 ===== */
 const dayDiff=t=>t?Math.floor((Date.now()-new Date(t).getTime())/864e5):null;
-function bkCard(){if(!db.meta)db.meta={};const d=dayDiff(db.meta.lastBackup);const warn=d===null||d>=7;
- return `<div class="card ${warn?'bkw':''}" style="margin-bottom:18px"><h3>${ic('copy')}バックアップ（Backup）${warn?`<span class="tag am">${ic('alert')}${d===null?'まだ一度も書き出していません':d+'日間 書き出していません'}</span>`:`<span class="tag b">前回 ${d}日前</span>`}</h3>
- <p class="note" style="margin:0 0 10px">データはこの端末の中だけにあります。故障や紛失に備えて、週1回はファイルに書き出してPCで保管してください。</p>
- <div class="bkrow"><button class="pri" id="bkout">${ic('copy')}バックアップを書き出す</button><button id="bkin">${ic('undo')}バックアップから戻す</button>${instEvt?`<button class="ghost" id="inst">${ic('plus')}アプリとして追加</button>`:''}</div></div>`}
+function bkCard(){if(!db.meta)db.meta={};const d=dayDiff(db.meta.lastBackup),fd=dayDiff(db.meta.lastFull);const warn=d===null||d>=7,fw=fd===null||fd>=31;
+ const loc=db.docs.filter(x=>!x.url);const lsz=loc.reduce((a,x)=>a+(x.size||0),0);
+ return `<div class="card ${warn||fw?'bkw':''}" style="margin-bottom:18px"><h3>${ic('copy')}バックアップ（Backup）</h3>
+ <p class="note" style="margin:0 0 10px">データと書類はこの端末の中だけにあります。故障や紛失に備えて、ファイルに書き出してPCで保管してください。</p>
+ <ul class="mini bkl"><li><div><b style="font-weight:500">データだけ（毎週）</b><span class="sm">機器・修理・代替機・変更履歴。書類のファイルは含みません</span></div>${warn?`<span class="tag am">${ic('alert')}${d===null?'未実施':d+'日前'}</span>`:`<span class="tag b">前回 ${d}日前</span>`}</li>
+ <li><div><b style="font-weight:500">書類も含めて（毎月）</b><span class="sm">データ ＋ この端末に保存した書類 ${loc.length}件（${mb(lsz)}）をまとめた zip ファイル</span></div>${fw?`<span class="tag am">${ic('alert')}${fd===null?'未実施':fd+'日前'}</span>`:`<span class="tag b">前回 ${fd}日前</span>`}</li></ul>
+ <div class="bkrow"><button class="pri" id="bkout">${ic('copy')}データだけ書き出す</button><button class="pri" id="bkfull">${ic('file')}書類も含めて書き出す</button><button id="bkin">${ic('undo')}バックアップから戻す</button>${instEvt?`<button class="ghost" id="inst">${ic('plus')}アプリとして追加</button>`:''}</div></div>`}
 let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(db)render()});
-async function exportBk(){if(!db.meta)db.meta={};const t=new Date();const name=`kikidaicho-backup-${ds(t).replaceAll('-','')}-${pad(t.getHours())}${pad(t.getMinutes())}.json`;
- db.meta.lastBackup=t.toISOString();logx('バックアップを書き出し','',name);const blob=new Blob([JSON.stringify({app:'or-equip-ledger',ver:1,at:t.toISOString(),db},null,1)],{type:'application/json'});
- const file=new File([blob],name,{type:'application/json'});let done=false;
- if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done=true}catch(x){if(x.name==='AbortError'){toast('書き出しをキャンセルしました','x');return}}}
- if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
- save();render();toast('バックアップを書き出しました','copy')}
-function importBk(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('ファイルを読み込めませんでした','alert');return}
+async function giveFile(blob,name){const file=new File([blob],name,{type:blob.type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(x){if(x.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
+const bkName=(t,ext)=>`kikidaicho-backup${ext==='zip'?'-full':''}-${ds(t).replaceAll('-','')}-${pad(t.getHours())}${pad(t.getMinutes())}.${ext}`;
+async function exportBk(){if(!db.meta)db.meta={};const t=new Date();const name=bkName(t,'json');
+ const blob=new Blob([JSON.stringify({app:'or-equip-ledger',ver:2,at:t.toISOString(),db},null,1)],{type:'application/json'});
+ if(!await giveFile(blob,name)){toast('書き出しをキャンセルしました','x');return}
+ db.meta.lastBackup=t.toISOString();logx('バックアップを書き出し','',name);save();render();toast('データのバックアップを書き出しました','copy')}
+// zip（無圧縮）の作成と読み込み
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return ~c>>>0};
+function mkZip(files){const en=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=en.encode(f.name),crc=crc32(f.data),n=f.data.length;const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);parts.push(new Uint8Array(h.buffer),nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+n}
+ const cs=cen.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function rdZip(buf){const v=new DataView(buf);let p=buf.byteLength-22;while(p>=0&&v.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw new Error('zip');const n=v.getUint16(p+10,true);let q=v.getUint32(p+16,true);const de=new TextDecoder(),out={};
+ for(let i=0;i<n;i++){if(v.getUint32(q,true)!==0x02014b50)throw new Error('zip');const meth=v.getUint16(q+10,true),sz=v.getUint32(q+20,true),nl=v.getUint16(q+28,true),xl=v.getUint16(q+30,true),cl=v.getUint16(q+32,true),lo=v.getUint32(q+42,true);const name=de.decode(new Uint8Array(buf,q+46,nl));
+  if(meth!==0)throw new Error('zip');out[name]=new Uint8Array(buf,lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),sz);q+=46+nl+xl+cl}
+ return out}
+async function exportFull(){if(!db.meta)db.meta={};const t=new Date();const name=bkName(t,'zip');toast('書類をまとめています…','file');
+ const files=[],miss=[];for(const d of db.docs.filter(x=>!x.url)){const b=await FS.get(d.id);if(b)files.push({name:`files/${d.id}.pdf`,data:new Uint8Array(b instanceof Blob?await b.arrayBuffer():b)});else miss.push(d.name)}
+ const meta={app:'or-equip-ledger',ver:2,full:true,at:t.toISOString(),db};files.unshift({name:'data.json',data:new TextEncoder().encode(JSON.stringify(meta))});
+ const blob=mkZip(files);if(!await giveFile(blob,name)){toast('書き出しをキャンセルしました','x');return}
+ db.meta.lastFull=t.toISOString();db.meta.lastBackup=t.toISOString();logx('書類込みのバックアップを書き出し','',`${name}（書類${files.length-1}件 / ${mb(blob.size)}）`);save();render();toast(miss.length?`書き出しました（ファイルがない書類 ${miss.length}件は含まれていません）`:'書類も含めて書き出しました','copy')}
+function importBk(){const i=document.createElement('input');i.type='file';i.accept='.json,.zip,application/json,application/zip';i.onchange=async()=>{const f=i.files[0];if(!f)return;let j,zf=null;
+ try{if(/\.zip$/i.test(f.name)||f.type.includes('zip')){zf=rdZip(await f.arrayBuffer());j=JSON.parse(new TextDecoder().decode(zf['data.json']))}else j=JSON.parse(await f.text())}catch(x){toast('ファイルを読み込めませんでした','alert');return}
  const d=j&&j.db;if(!d||!Array.isArray(d.eq)){toast('この台帳のバックアップファイルではありません','alert');return}
- askName('バックアップから戻す',`${f.name}（機器${d.eq.length}台、${(j.at||'').slice(0,10)} 作成）で、いまのデータをすべて置き換えます。`,nm=>{const w=WHO(nm);db=d;fixDb();logx('バックアップから復元','',f.name,w);save();selId=null;render();toast('バックアップから戻しました','undo')})};i.click()}
+ const nf=zf?Object.keys(zf).filter(k=>k.startsWith('files/')).length:0;
+ askName('バックアップから戻す',`${f.name}（機器${d.eq.length}台${zf?`・書類ファイル${nf}件`:''}、${(j.at||'').slice(0,10)} 作成）で、いまのデータをすべて置き換えます。${zf?'':'このファイルには書類のファイルが含まれていません。この端末にある書類のファイルはそのまま残します。'}`,async nm=>{const w=WHO(nm);
+  if(zf){await FS.clear();for(const k in zf)if(k.startsWith('files/'))await FS.put(k.slice(6).replace(/\.pdf$/,''),zf[k].slice().buffer)}
+  db=d;fixDb();logx('バックアップから復元','',f.name+(zf?`（書類${nf}件）`:''),w);save();selId=null;render();toast('バックアップから戻しました','undo')})};i.click()}
 // カメラで読み取る（Android は端末の読み取り機能、iPhone は ZXing を使用）
 let camStream=null,camTimer=0,zxReader=null;
 const loadZx=()=>window.ZXing?Promise.resolve():new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='lib/zxing.min.js';sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
@@ -816,6 +1041,7 @@ function appClick(t){
  if(t.closest('#camopen')){camOpen();return true}
  if(t.closest('#bkout')){if(isA())exportBk();return true}
  if(t.closest('#bkin')){if(isA())importBk();return true}
+ if(t.closest('#bkfull')){if(isA())exportFull();return true}
  if(t.closest('#inst')){instEvt&&instEvt.prompt();instEvt=null;return true}
  return false}
 document.addEventListener('click',e=>{if(e.target.closest('#camx'))camClose()});
