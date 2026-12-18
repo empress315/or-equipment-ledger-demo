@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone/iPad: 入力時の自動拡大を止める（ピンチ拡大は使える） */if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'}document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}'}))</script>
 <title>機器台帳（デモ版）</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e6ecf1" media="(prefers-color-scheme: light)">
@@ -462,7 +463,7 @@ function vHome(){
  const mx=Math.max(4,...mc.map(x=>x.length)),top=Math.ceil(mx/4)*4;
  const recent=[...db.rp].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
  return `<div class="hd"><div><h1>ダッシュボード</h1><p class="lead">手術室の医療機器 ${db.eq.length}台の状態と修理の動き</p></div>
- <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="管理番号を入力 / カメラで読み取る" autocomplete="off" aria-label="管理番号を入力、またはカメラで読み取る"><button type="button" id="camopen" class="camin" aria-label="カメラで読み取る">${ic('camera')}<span>カメラ</span></button></form>
+ <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="管理番号を入力" autocomplete="off" aria-label="管理番号を入力、またはカメラで読み取る"><button type="button" id="camopen" class="camin" aria-label="カメラで読み取る">${ic('camera')}<span>カメラ</span></button></form>
  ${isA()?`<button class="pri" data-go="new">${ic('plus')}機器を登録</button>`:''}</div>
  <h2 style="margin-bottom:10px">概要</h2>
  <div class="kp">
