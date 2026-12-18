@@ -282,6 +282,7 @@ td .sm .tag{margin:3px 4px 0 0}
 .thumbs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .thumbs img{width:52px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--ln)}
 .dstor{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.logc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .ndocs{border:1.5px dashed var(--ln);border-radius:14px;padding:12px 14px;margin:4px 0 0}
 .ndocs legend{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);padding:0 6px}
 .nrow{display:grid;grid-template-columns:28px minmax(0,1fr) 190px 64px 40px;gap:8px;align-items:center;margin-bottom:8px}
@@ -452,7 +453,7 @@ let cur='home',selId=null,q='',fc='',fs='',sortK='id';
 const toast=(t,k='check')=>{const e=$('toast');e.innerHTML=ic(k)+'<span></span>';e.lastChild.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
 const stTag=s=>{const x=ST[s]||ST.ok;return `<span class="tag ${x[1]}">${ic(x[2])}${x[0]}</span>`};
 const lifeBar=e=>{const a=age(e.buy),r=Math.min(1,a/e.life);return `<div class="life ${a>e.life?'over':''}"><span class="mono">${a.toFixed(1)}年</span> <span class="note">/ ${e.life}年</span><i><b style="width:${r*100}%"></b></i></div>`};
-const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['log','変更履歴','clock'],['rental','代替機・レンタル','truck'],['labels','ラベル','scan'],['new','新規登録','plus']];
+const views=[['home','ホーム','grid'],['list','機器台帳','list'],['repair','修理履歴','wrench'],['rental','代替機・レンタル','truck'],['labels','ラベル','scan'],['new','新規登録','plus']];
 const AV=new Set(['labels','log','new','rnnew']);
 const ROLES=['看護師','臨床工学技士'],PIN='1234';
 let me=null,editing=false,repOpen=false,pendRep=null,fails=0,lockUntil=0,idleT=0,lq='',la='';
@@ -538,6 +539,7 @@ function vHome(){
   <div class="card"><h3>${ic('wrench')}最近の修理・点検</h3><ul class="mini">${recent.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div>${kTag(r.k)}<span class="note mono">${jd(r.d).slice(5)}</span></li>`}).join('')}</ul></div>
   <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>
  </div>
+ ${isA()?`<div class="card logc" style="margin-bottom:18px"><div><h3 style="margin:0 0 4px">${ic('clock')}変更履歴（Audit log）</h3><p class="note" style="margin:0">誰が・いつ・何を変更したかの記録です（管理者のみ）。${db.log[0]?`最新：${esc(db.log[0].t)} ${esc(db.log[0].act)}`:''}</p></div><button class="pri" data-go="log">${ic('clock')}変更履歴を開く</button></div>`:''}
  <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
 }
 
@@ -589,11 +591,7 @@ function vNew(){
  <label>耐用年数（年）<input name="life" type="number" min="1" max="30" value="6" inputmode="numeric"></label>
  <label>設置場所<input name="loc" placeholder="OR-1 / 器材庫"></label>
  <label>保守契約<select name="ctr"><option>保守契約あり</option><option>フルメンテナンス</option><option>スポット対応</option><option>なし</option></select></label>
- <fieldset class="w ndocs"><legend>${ic('file')}書類（任意）</legend>
-  <p class="note" style="margin:0 0 10px">取扱説明書・添付文書・カタログ・保守契約書などのPDFを一緒に登録できます。紙の書類は撮影してPDFにできます。1ファイル${MAXMB}MBまで。同じ型式の機器にすでにある書類は、自動で表示されます。</p>
-  <div id="nlist">${nDocsHtml()}</div>
-  <div class="row"><label class="fbtn">${ic('file')}PDFを選ぶ<input type="file" id="npdf" accept="application/pdf,.pdf" multiple></label><label class="fbtn">${ic('cam2')}撮影してPDFに<input type="file" id="ncam" accept="image/*" capture="environment"></label></div>
- </fieldset>
+ ${nField('取扱説明書・添付文書・カタログ・保守契約書などのPDFを一緒に登録できます。同じ型式の機器にすでにある書類は、自動で表示されます。')}
  ${NM('登録者名')}
  </div><div class="row" style="margin-top:16px"><button class="pri">${ic('check')}登録してバーコードを作成</button><button type="button" data-go="list">キャンセル</button></div></form>`;
 }
@@ -625,6 +623,7 @@ function drawer(){
   <label>購入価格（円）<input name="price" type="number" min="0" step="1000" inputmode="numeric" value="${e.price||''}"></label>
   <label>耐用年数（年）<input name="life" type="number" min="1" max="30" inputmode="numeric" value="${e.life}"></label>
   <label>保守契約<select name="ctr">${['保守契約あり','フルメンテナンス','スポット対応','なし'].map(c=>`<option ${c===e.ctr?'selected':''}>${c}</option>`).join('')}</select></label>
+  ${nField('この機器に書類を追加できます。登録済みの書類は、下の「書類」欄から開けます。')}
   ${NM('修正者名')}
  </div><div class="row" style="margin-top:12px"><button class="pri">${ic('check')}保存</button><button type="button" id="ecancel">キャンセル</button></div></form>`:`<dl class="dl">${f('fac','メーカー',esc(e.maker||'—'))}${f('hash','型式',esc(e.model||'—'))}${f('hash','シリアル番号',`<span class="mono">${esc(e.sn)}</span>`)}${f('pin','設置場所',esc(e.loc||'—'))}${f('cal','購入日',`<span class="mono">${jd(e.buy)}</span>`)}${f('yen','購入価格',`<span class="mono">${e.price?yen(e.price):'—'}</span>`)}${f('clock','経過 / 耐用年数',lifeBar(e))}${f('shield','保守契約',esc(e.ctr||'—'))}${f('user','登録者',`${un(e.regBy)}${e.regAt?`<span class="sm mono">${esc(e.regAt)}</span>`:''}`)}${f('edit','最終更新',e.updBy||e.updAt?`${un(e.updBy)}<span class="sm mono">${esc(e.updAt||'')}</span>`:'—')}</dl>`}
  ${eqDocs(e)}
@@ -912,23 +911,29 @@ async function docSubmit(f){if(dBusy||!dCtx)return;const fd=Object.fromEntries(n
  finally{dBusy=false;const b=$('dok');if(b)b.disabled=false}}
 // ---- 新規登録と一緒に登録する書類
 let nPend=[];
+const nField=note=>`<fieldset class="w ndocs"><legend>${ic('file')}書類（任意）</legend>
+  <p class="note" style="margin:0 0 10px">${note} 紙の書類は撮影してPDFにできます。1ファイル${MAXMB}MBまで。</p>
+  <div class="nlist">${nDocsHtml()}</div>
+  <div class="row"><label class="fbtn">${ic('file')}PDFを選ぶ<input type="file" class="npdf" accept="application/pdf,.pdf" multiple></label><label class="fbtn">${ic('cam2')}撮影してPDFに<input type="file" class="ncam" accept="image/*" capture="environment"></label></div>
+ </fieldset>`;
 const nKindSel=(it,i)=>`<select data-nk="${i}" aria-label="書類の種類">${['model','unit'].map(sc=>`<optgroup label="${sc==='model'?'型式共通（同じ型式の機器で共有）':'この機器だけ'}">${DK[sc].filter(k=>k!=='その他'||sc==='unit').map(k=>`<option value="${sc}:${k}" ${it.k===sc+':'+k?'selected':''}>${k}</option>`).join('')}</optgroup>`).join('')}</select>`;
 function nDocsHtml(){return nPend.map((it,i)=>`<div class="nrow"><span class="fi2">${ic(it.shots?'cam2':'file')}</span><input data-nn="${i}" value="${esc(it.name)}" aria-label="書類名" placeholder="書類名">${nKindSel(it,i)}<span class="note mono">${it.shots?`撮影 ${it.shots.length}ページ`:mb(it.f.size)}</span><button type="button" class="ghost" data-nx="${i}" aria-label="外す">${ic('x')}</button></div>`).join('')}
-const nRef=()=>{const el=$('nlist');if(el)el.innerHTML=nDocsHtml()};
+const nClr=()=>{nPend.forEach(it=>it.shots&&it.shots.forEach(y=>URL.revokeObjectURL(y.url)));nPend=[]};
+const nRef=()=>{document.querySelectorAll('.nlist').forEach(el=>el.innerHTML=nDocsHtml())};
 const guessK=n=>/添付/.test(n)?'model:医療機器添付文書':/カタログ|catalog/i.test(n)?'model:カタログ':/保守|契約/.test(n)?'unit:保守契約書':/納品|見積/.test(n)?'unit:購入時の見積書・納品書':'model:取扱説明書';
-async function nSaveDocs(e,w){const L=nPend;nPend=[];let n=0,bad=[];
+async function nSaveDocs(e,w,msg){const L=nPend;nPend=[];let n=0,bad=[];
  for(const it of L){try{const blob=it.shots?await shotsToPdf(it.shots):it.f;it.shots&&it.shots.forEach(x=>URL.revokeObjectURL(x.url));
   if(blob.size>MAXMB*1048576){bad.push(it.name+'（'+mb(blob.size)+'）');continue}
   const[sc,kind]=it.k.split(':');const id='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await FS.put(id,await blob.arrayBuffer());
   const d={id,scope:sc,ref:sc==='model'?mkey(e):e.id,eq:e.id,kind,name:it.name.trim()||kind,date:ds(now),amt:0,by:w,at:stamp(),size:blob.size,pages:it.shots?it.shots.length:undefined};db.docs.push(d);n++;
   logx('書類を登録',e.id,`${SCP[sc]}：${kind}「${d.name}」 / ${mb(d.size)}`,w)}catch(x){bad.push(it.name)}}
- save();render();if(bad.length)toast(`登録できなかった書類があります：${bad.join('、')}`,'alert');else if(n)toast(`管理番号 ${e.id} を割り当て、書類${n}件も登録しました`,'file')}
-$('main').addEventListener('change',e=>{const t=e.target;
- if(t.id==='npdf'){const fs=[...t.files];t.value='';fs.forEach(f=>{if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast(`${f.name} はPDFではありません`,'alert');return}if(f.size>MAXMB*1048576){toast(`${f.name} は${MAXMB}MBを超えています`,'alert');return}const nm=f.name.replace(/\.pdf$/i,'');nPend.push({f,name:nm,k:guessK(nm)})});nRef();return}
- if(t.id==='ncam'){const fs=[...t.files];t.value='';if(!fs.length)return;let it=nPend[nPend.length-1];if(!it||!it.shots){it={shots:[],name:'撮影した書類',k:'unit:購入時の見積書・納品書'};nPend.push(it)}fs.forEach(f=>it.shots.push({f,url:URL.createObjectURL(f)}));nRef();return}
+ save();render();if(bad.length)toast(`登録できなかった書類があります：${bad.join('、')}`,'alert');else if(n)toast(msg?msg(n):`管理番号 ${e.id} を割り当て、書類${n}件も登録しました`,'file')}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList.contains('npdf')){const fs=[...t.files];t.value='';fs.forEach(f=>{if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast(`${f.name} はPDFではありません`,'alert');return}if(f.size>MAXMB*1048576){toast(`${f.name} は${MAXMB}MBを超えています`,'alert');return}const nm=f.name.replace(/\.pdf$/i,'');nPend.push({f,name:nm,k:guessK(nm)})});nRef();return}
+ if(t.classList.contains('ncam')){const fs=[...t.files];t.value='';if(!fs.length)return;let it=nPend[nPend.length-1];if(!it||!it.shots){it={shots:[],name:'撮影した書類',k:'unit:購入時の見積書・納品書'};nPend.push(it)}fs.forEach(f=>it.shots.push({f,url:URL.createObjectURL(f)}));nRef();return}
  if(t.dataset.nk!=null){const it=nPend[+t.dataset.nk];if(it)it.k=t.value;return}},true);
-$('main').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.nn!=null){const it=nPend[+t.dataset.nn];if(it)it.name=t.value}},true);
-$('main').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){e.stopPropagation();const it=nPend.splice(+x.dataset.nx,1)[0];it&&it.shots&&it.shots.forEach(y=>URL.revokeObjectURL(y.url));nRef()}},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.nn!=null){const it=nPend[+t.dataset.nn];if(it)it.name=t.value}},true);
+document.addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){e.stopPropagation();const it=nPend.splice(+x.dataset.nx,1)[0];it&&it.shots&&it.shots.forEach(y=>URL.revokeObjectURL(y.url));nRef()}},true);
 function docClick(t){const o=t.closest('[data-doc]');if(o){openDoc(o.dataset.doc);return true}
  const a=t.closest('[data-dadd]');if(a){docDlg(a.dataset.dadd);return true}
  const fl=t.closest('[data-fl]');if(fl){flowNext(fl.dataset.fl);return true}
@@ -972,12 +977,12 @@ $('dr').addEventListener('click',e=>{
  const t=e.target;
  if(docClick(t))return;
  if(rnClick(t))return;
- if(t.closest('#cls')){selId=null;editing=false;repOpen=false;pendRep=null;render();return}
+ if(t.closest('#cls')){nClr();selId=null;editing=false;repOpen=false;pendRep=null;render();return}
  if(t.closest('#repopen')){repOpen=true;render();setTimeout(()=>$('repf')?.txt.focus(),0);return}
  if(t.closest('#repcancel')){repOpen=false;render();return}
  if(!isA())return;
- if(t.closest('#edit')){editing=true;render();return}
- if(t.closest('#ecancel')){editing=false;render();return}
+ if(t.closest('#edit')){nClr();editing=true;render();return}
+ if(t.closest('#ecancel')){nClr();editing=false;render();return}
  const rr=t.closest('[data-rr]');if(rr){const r=db.rep.find(x=>x.id===rr.dataset.rr);pendRep=r.id;const f=$('rf');f.k.value='修理';f.txt.value=`【不具合報告より】${r.txt}`;f.txt.focus();f.scrollIntoView({block:'center'});toast('報告内容を記録欄に転記しました。内容を確認して追加してください','edit');return}
  const rd=t.closest('[data-rd]');if(rd){const r=db.rep.find(x=>x.id===rd.dataset.rd);askName('対応済みにする','この不具合報告を対応済みにします。担当者名を入力してください。',nm=>{const w=WHO(nm);r.st='done';r.doneBy=w;logx('不具合報告を対応済みに',r.eq,r.txt,w);save();render();toast('対応済みにしました')});return}
 });
@@ -992,7 +997,7 @@ $('dr').addEventListener('submit',e=>{
   save();render();toast(f.alt==='あり'&&!db.rn.some(r=>r.for===selId&&r.st!=='done')?'履歴を追加しました。代替品は「この機器の代替機を受け取る」から登録してください':'履歴を追加しました',f.alt==='あり'?'truck':'check');return}
  if(fid==='ef'){if(!f.who.trim())return;const x=db.eq.find(y=>y.id===selId);const L={name:'機器名',maker:'メーカー',model:'型式',sn:'シリアル番号',loc:'設置場所',buy:'購入日',price:'購入価格',life:'耐用年数',ctr:'保守契約'};const ch=[];
   for(const k in L){let v=f[k]??'';if(k==='price'||k==='life')v=+v||0;else v=String(v).trim();if(String(v)!==String(x[k]??'')){ch.push(`${L[k]}: ${x[k]??''} → ${v}`);x[k]=v}}
-  editing=false;if(ch.length){const w=WHO(f.who.trim());x.updBy=w;x.updAt=stamp();logx('情報を修正',x.id,ch.join(' / '),w);save();toast('機器情報を修正しました')}else toast('変更はありません','check');render();return}
+  editing=false;const w=WHO(f.who.trim());const nd=nPend.length;if(ch.length){x.updBy=w;x.updAt=stamp();logx('情報を修正',x.id,ch.join(' / '),w);save();if(!nd)toast('機器情報を修正しました')}else if(!nd)toast('変更はありません','check');render();if(nd)nSaveDocs(x,w,n=>ch.length?`機器情報を修正し、書類${n}件を追加しました`:`書類${n}件を追加しました`);return}
 });
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('#pcancel')){const had=nmCb;nmCb=null;closeLogin();if(had)render()}});
 $('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='docf'){docSubmit(e.target);return}if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
