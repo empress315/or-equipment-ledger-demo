@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* iPhoneのホーム画面アプリとして開いたとき */if(navigator.standalone===true)document.documentElement.classList.add('iosapp');</script>
 <script>/* iPhone/iPad: 入力時の自動拡大を止める（ピンチ拡大は使える） */if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'}document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}'}))</script>
 <title>機器管理台帳（デモ版）</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -350,9 +349,6 @@ main{padding-top:16px!important}
 .app{padding-top:env(safe-area-inset-top)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:light-dark(#e6ecf1,#0f141c);z-index:8;pointer-events:none}
 body{background:light-dark(#e6ecf1,#0f141c)!important}
-/* iPhoneのホーム画面アプリ：iOSが画面上端にかけるぼかしの範囲には、文字を置かない */
-html.iosapp .app{padding-top:calc(env(safe-area-inset-top) + 46px)}
-html.iosapp body::before{height:calc(env(safe-area-inset-top) + 46px)}
 }
 .camov{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
 .camov.on{display:flex}
@@ -601,7 +597,7 @@ function vHome(){
   <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>
  </div>
  ${isA()?`<div class="card logc" style="margin-bottom:18px"><div><h3 style="margin:0 0 4px">${ic('clock')}変更履歴（Audit log）</h3><p class="note" style="margin:0">誰が・いつ・何を変更したかの記録です（管理者のみ）。${db.log[0]?`最新：${esc(db.log[0].t)} ${esc(db.log[0].act)}`:''}</p></div><button class="pri" data-go="log">${ic('clock')}変更履歴を開く</button></div>`:''}
- <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 17）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 18）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
 }
 
 function vList(){
@@ -620,7 +616,7 @@ function vList(){
  <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-m">メーカー / 型式</th><th>シリアル番号</th><th class="hide-s">購入日</th><th class="hide-s">経過 / 耐用</th><th class="hide-m">場所</th><th>状態</th></tr></thead><tbody>
  ${L.map(e=>`<tr class="rw ${e.id===selId?'sel':''}" data-id="${esc(e.id)}" tabindex="0"><td><div class="eqn"><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div><div><b>${esc(e.name)}</b><span class="sm mono">${esc(e.id)}</span></div></div></td><td class="hide-m">${esc(e.maker)}<span class="sm">${esc(e.model)}</span></td><td class="mono">${esc(e.sn)}</td><td class="hide-s mono">${jd(e.buy)}</td><td class="hide-s">${lifeBar(e)}</td><td class="hide-m">${esc(e.loc)}</td><td>${stTag(e.st)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">条件に合う機器はありません</td></tr>`}
  </tbody></table></div>
- <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 17）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
+ <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 18）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
 }
 
 function vRepair(){
