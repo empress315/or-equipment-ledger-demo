@@ -336,7 +336,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:8px}
 #pinf.shake{animation:shk .35s ease}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){button.pri.ld::after{animation-duration:1.6s}#pinf.shake{animation:none}}
-@media(max-width:899px){nav a.nx,nav hr.nxh{display:none!important}}
+@media(max-width:899px){nav a.nx,nav a.nxl,nav hr.nxh{display:none!important}}
 
 /* アプリ版：ノッチ・ホームバー（safe area）への対応 */
 @media(min-width:900px){body{padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}}
@@ -601,7 +601,7 @@ function vHome(){
   <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>
  </div>
  ${isA()?`<div class="card logc" style="margin-bottom:18px"><div><h3 style="margin:0 0 4px">${ic('clock')}変更履歴（Audit log）</h3><p class="note" style="margin:0">誰が・いつ・何を変更したかの記録です（管理者のみ）。${db.log[0]?`最新：${esc(db.log[0].t)} ${esc(db.log[0].act)}`:''}</p></div><button class="pri" data-go="log">${ic('clock')}変更履歴を開く</button></div>`:''}
- <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 20）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 21）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
 }
 
 function vList(){
@@ -620,7 +620,7 @@ function vList(){
  <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-m">メーカー / 型式</th><th>シリアル番号</th><th class="hide-s">購入日</th><th class="hide-s">経過 / 耐用</th><th class="hide-m">場所</th><th>状態</th></tr></thead><tbody>
  ${L.map(e=>`<tr class="rw ${e.id===selId?'sel':''}" data-id="${esc(e.id)}" tabindex="0"><td><div class="eqn"><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div><div><b>${esc(e.name)}</b><span class="sm mono">${esc(e.id)}</span></div></div></td><td class="hide-m">${esc(e.maker)}<span class="sm">${esc(e.model)}</span></td><td class="mono">${esc(e.sn)}</td><td class="hide-s mono">${jd(e.buy)}</td><td class="hide-s">${lifeBar(e)}</td><td class="hide-m">${esc(e.loc)}</td><td>${stTag(e.st)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">条件に合う機器はありません</td></tr>`}
  </tbody></table></div>
- <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 20）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
+ <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 21）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
 }
 
 function vRepair(){
@@ -1001,7 +1001,7 @@ function docClick(t){const o=t.closest('[data-doc]');if(o){openDoc(o.dataset.doc
  return false}
 /* 左メニュー下部：ログイン／ログアウトと、ライト・ダーク表示の切り替え */
 const navx=()=>{const lg=isA()?['logout','out','ログアウト']:['login','lock','管理者ログイン'],th=theme==='dark'?['sun','ライト表示に切り替え']:['moon','ダーク表示に切り替え'];
- return `<hr class="nxh"><a href="#" class="nx" data-act="${lg[0]}" data-tip="${lg[2]}" aria-label="${lg[2]}" role="button">${ic(lg[1])}<span>${lg[2]}</span></a><a href="#" class="nx" data-act="theme" data-tip="${th[1]}" aria-label="${th[1]}" role="button">${ic(th[0])}<span>${th[1]}</span></a>`};
+ return `${isA()?`<a href="#log" class="nxl ${cur==='log'?'on':''}" data-tip="変更履歴" aria-label="変更履歴">${ic('clock')}<span>変更履歴</span></a>`:''}<hr class="nxh"><a href="#" class="nx" data-act="${lg[0]}" data-tip="${lg[2]}" aria-label="${lg[2]}" role="button">${ic(lg[1])}<span>${lg[2]}</span></a><a href="#" class="nx" data-act="theme" data-tip="${th[1]}" aria-label="${th[1]}" role="button">${ic(th[0])}<span>${th[1]}</span></a>`};
 document.querySelector('nav').addEventListener('click',e=>{const x=e.target.closest('a.nx');if(!x)return;e.preventDefault();const k=x.dataset.act;
  if(k==='login')showLogin();else if(k==='logout')logout(false);else{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('orEquipTheme',theme)}catch(z){}applyTheme();render()}});
 function render(){
