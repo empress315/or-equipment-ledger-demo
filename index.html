@@ -312,6 +312,27 @@ nav a:hover:not(.on){color:var(--bl);transform:translateY(-1px)}
 nav a.on{background:light-dark(rgb(47 102 240/.12),rgb(122 162 255/.18));color:var(--bl);box-shadow:inset 0 0 0 1px light-dark(rgb(47 102 240/.22),rgb(122 162 255/.3))}
 @media (hover:none){button:hover,.fbtn:hover,nav a:hover:not(.on),.doc:hover,.dchip:hover{transform:none;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){button,.fbtn,nav a{transition:none}button:hover,.fbtn:hover{transform:none}}
+/* 角丸を小さめに（完全な角にはしない） */
+.app{border-radius:16px}
+nav .rail{border-radius:12px}
+.k,.card,.pnl,.box{border-radius:10px}
+.dl>div,.doc,.rec,.dpick,.ndocs{border-radius:8px}
+.dlg{border-radius:14px}
+.drh .ib,.hist .ib{border-radius:9px}
+@media(min-width:900px){.dr{border-radius:14px}}
+/* ログインボタン：押すと丸く縮んで回る */
+button.pri.ld{flex:0 0 40px!important;width:40px!important;min-width:40px;padding:0!important;border-radius:50%!important;color:transparent!important;background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15))!important;border-color:light-dark(rgb(47 102 240/.22),rgb(122 162 255/.3))!important;box-shadow:none!important;transform:none!important;position:relative;pointer-events:none;overflow:hidden;transition:width .28s ease,flex-basis .28s ease,border-radius .28s ease,background-color .2s,color .1s}
+button.pri.ld svg.i{opacity:0}
+button.pri.ld::after{content:"";position:absolute;inset:9px;border-radius:50%;border:2.5px solid light-dark(rgb(47 102 240/.22),rgb(122 162 255/.28));border-top-color:var(--bl);animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seg span{min-height:40px;border-radius:9px;transition:background-color .18s,color .18s,border-color .18s}
+.seg span:hover{color:var(--bl);border-color:light-dark(rgb(47 102 240/.28),rgb(122 162 255/.32))}
+.seg input:checked+span{background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15));color:var(--bl);border-color:light-dark(rgb(47 102 240/.35),rgb(122 162 255/.4));font-weight:500}
+.lbl{border-radius:8px}
+#pinf button.pri{transition:width .28s ease,flex-basis .28s ease,border-radius .28s ease,background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
+#pinf.shake{animation:shk .35s ease}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){button.pri.ld::after{animation-duration:1.6s}#pinf.shake{animation:none}}
 
 /* アプリ版：ノッチ・ホームバー（safe area）への対応 */
 @media(min-width:900px){body{padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}}
@@ -489,7 +510,7 @@ const modebar=()=>me?`<div class="modebar"><span class="mode a" title="5分間�
 function armIdle(){clearTimeout(idleT);if(me)idleT=setTimeout(()=>logout(true),IDLE)}
 function logout(auto){if(!me)return;logx(auto?'自動ログアウト':'ログアウト');save();me=null;editing=false;pendRep=null;clearTimeout(idleT);if(AV.has(cur))location.hash='home';render();toast(auto?'一定時間操作がなかったため、閲覧モードに戻りました':'ログアウトしました。閲覧モードです','lock')}
 function showLogin(){const o=$('ov');o.innerHTML=`<form class="dlg" id="pinf" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">${ic('lock')}管理者ログイン</h2><p class="note" style="margin:0">職種を選び、共用のPIN（4桁）を入力してください。</p><div class="seg" role="radiogroup" aria-label="職種">${ROLES.map((r,i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span>${r}</span></label>`).join('')}</div><input id="pin" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"><div class="err" id="perr" role="alert"></div><div class="row"><button class="pri" style="flex:1;justify-content:center">ログイン</button><button type="button" id="pcancel">キャンセル</button></div><p class="note" style="margin:14px 0 0">デモ用PIN：1234（共用）</p></form>`;o.classList.add('on');setTimeout(()=>$('pin')?.focus(),0)}
-let nmCb=null;
+let nmCb=null,pinGo=false;
 const WHO=(n)=>n?`${n}（${me?me.role:'閲覧者'}）`:'';
 const NM=(l,ph)=>`<label class="w nmf">${ic('user')}${l} <span class="req">*</span><input name="who" required autocomplete="off" placeholder="${ph||'氏名を入力'}"></label>`;
 const un=v=>v?esc(v):'<span class="unk">不明</span>';
@@ -1024,7 +1045,7 @@ $('dr').addEventListener('submit',e=>{
   editing=false;const w=WHO(f.who.trim());const nd=nPend.length;if(ch.length){x.updBy=w;x.updAt=stamp();logx('情報を修正',x.id,ch.join(' / '),w);save();if(!nd)toast('機器情報を修正しました')}else if(!nd)toast('変更はありません','check');render();if(nd)nSaveDocs(x,w,n=>ch.length?`機器情報を修正し、書類${n}件を追加しました`:`書類${n}件を追加しました`);return}
 });
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('#pcancel')){const had=nmCb;nmCb=null;closeLogin();if(had)render()}});
-$('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='docf'){docSubmit(e.target);return}if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
+$('ov').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='docf'){docSubmit(e.target);return}if(e.target.id==='pinf'&&!pinGo){const f=e.target,bt=f.querySelector('button.pri');if(!bt||bt.classList.contains('ld'))return;bt.style.width=bt.offsetWidth+'px';void bt.offsetWidth;bt.classList.add('ld');bt.setAttribute('aria-label','確認中');setTimeout(()=>{pinGo=true;try{f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}))}finally{pinGo=false}const b2=f.isConnected&&f.querySelector('button.pri');if(b2){b2.classList.remove('ld');b2.style.width='';b2.removeAttribute('aria-label');if($('perr')?.textContent){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}},900);return}if(e.target.id==='nmf'){const fd=Object.fromEntries(new FormData(e.target));const v=String(fd.nm||'').trim();if(!v)return;const cb=nmCb;closeLogin();nmCb=null;cb&&cb(v,fd);return}const v=$('pin').value.trim();const er=$('perr');const t=Date.now();
  if(t<lockUntil){er.textContent=`しばらくお待ちください（残り${Math.ceil((lockUntil-t)/1000)}秒）`;return}
  if(v===PIN){me={role:e.target.querySelector('input[name=role]:checked').value};fails=0;logx('ログイン');save();closeLogin();armIdle();render();toast(`${me.role}としてログインしました。管理者モードです`,'shield');return}
  fails++;logx('ログイン失敗','','PIN誤り','不明');save();$('pin').value='';
