@@ -329,6 +329,8 @@ button.pri.ld::after{content:"";position:absolute;inset:9px;border-radius:50%;bo
 .seg span:hover{color:var(--bl);border-color:light-dark(rgb(47 102 240/.28),rgb(122 162 255/.32))}
 .seg input:checked+span{background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15));color:var(--bl);border-color:light-dark(rgb(47 102 240/.35),rgb(122 162 255/.4));font-weight:500}
 .lbl{border-radius:8px}
+button:not(.ic):not(.ld):not(nav *),.fbtn,.seg span,.dchip{border-radius:8px}
+button.ic{border-radius:8px}
 #pinf button.pri{transition:width .28s ease,flex-basis .28s ease,border-radius .28s ease,background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
 #pinf.shake{animation:shk .35s ease}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -348,7 +350,7 @@ html,body{overscroll-behavior:none}
 .bkw{border-left:3px solid var(--am)}
 /* 読み取り欄の「カメラ」ボタン */
 .scanf input{padding-right:104px}
-.camin{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 14px;border-radius:9px;background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15))!important;color:var(--bl);border:1px solid light-dark(rgb(47 102 240/.22),rgb(122 162 255/.3))!important;font-size:14px;gap:6px;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.camin{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 14px;border-radius:8px;background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15))!important;color:var(--bl);border:1px solid light-dark(rgb(47 102 240/.22),rgb(122 162 255/.3))!important;font-size:14px;gap:6px;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .camin svg.i{width:18px;height:18px}
 .camin:hover{background:var(--bl)!important;color:light-dark(#fff,#0c1017)!important;border-color:transparent!important}
 .scanf{max-width:none}
