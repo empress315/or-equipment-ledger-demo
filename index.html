@@ -337,6 +337,8 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:8px}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){button.pri.ld::after{animation-duration:1.6s}#pinf.shake{animation:none}}
 @media(max-width:899px){nav a.nx,nav a.nxl,nav hr.nxh{display:none!important}}
+/* 幅の狭い画面：一覧の中のラベルは折り返して、枠からはみ出さない */
+@media(max-width:640px){.tw td,.tw th{min-width:0}.tw .tag{white-space:normal;max-width:100%}.tw .wt{display:flex;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%}}
 @media(min-width:900px){nav .rail>a[href="#settings"]:not(.nxl){display:none}}
 .dfix{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px dashed var(--ln);color:var(--sub);font-size:13.5px;margin-bottom:8px}
 .dfix svg.i{width:16px;height:16px}
@@ -618,7 +620,7 @@ function vHome(){
  rec:()=>`  <div class="card"><h3>${ic('wrench')}最近の修理・点検</h3><ul class="mini">${recent.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div>${kTag(r.k)}<span class="note mono">${jd(r.d).slice(5)}</span></li>`}).join('')}</ul></div>`,
  life:()=>`  <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>`,
  log:()=>isA()?`<div class="card logc" style="margin-bottom:18px"><div><h3 style="margin:0 0 4px">${ic('clock')}変更履歴（Audit log）</h3><p class="note" style="margin:0">誰が・いつ・何を変更したかの記録です（管理者のみ）。${db.log[0]?`最新：${esc(db.log[0].t)} ${esc(db.log[0].act)}`:''}</p></div><button class="pri" data-go="log">${ic('clock')}変更履歴を開く</button></div>`:''})}
- <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 25）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 26）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
 }
 
 function vList(){
@@ -637,7 +639,7 @@ function vList(){
  <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-m">メーカー / 型式</th><th>シリアル番号</th><th class="hide-s">購入日</th><th class="hide-s">経過 / 耐用</th><th class="hide-m">場所</th><th>状態</th></tr></thead><tbody>
  ${L.map(e=>`<tr class="rw ${e.id===selId?'sel':''}" data-id="${esc(e.id)}" tabindex="0"><td><div class="eqn"><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div><div><b>${esc(e.name)}</b><span class="sm mono">${esc(e.id)}</span></div></div></td><td class="hide-m">${esc(e.maker)}<span class="sm">${esc(e.model)}</span></td><td class="mono">${esc(e.sn)}</td><td class="hide-s mono">${jd(e.buy)}</td><td class="hide-s">${lifeBar(e)}</td><td class="hide-m">${esc(e.loc)}</td><td>${stTag(e.st)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">条件に合う機器はありません</td></tr>`}
  </tbody></table></div>
- <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 25）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
+ <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 26）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
 }
 
 function vRepair(){
