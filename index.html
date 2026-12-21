@@ -353,6 +353,7 @@ ul.dsl li.off .dt{color:var(--sub);text-decoration:line-through}
 ul.dsl button.ic{width:40px;min-height:40px;flex:none}
 ul.dsl button.ic:disabled{opacity:.35}
 ul.dsl button.deye.off{color:var(--am)}
+.modebar a.mode{text-decoration:none}.modebar a.mode:hover{filter:brightness(.97)}
 .thseg{margin-top:0;max-width:420px}.thseg span{gap:6px}
 
 /* アプリ版：ノッチ・ホームバー（safe area）への対応 */
@@ -378,6 +379,7 @@ body{background:light-dark(#e6ecf1,#0f141c)!important}
 .camov .cbar button{min-width:200px;justify-content:center}
 .camov .ctop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:#fff;font-size:15px;text-align:center;background:linear-gradient(rgb(0 0 0/.6),transparent)}
 .bkw{border-left:3px solid var(--am)}
+.bknote{display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--ink);text-decoration:none;font-size:14.5px}.bknote svg.i{color:var(--am);flex:none}.bknote:hover{filter:brightness(.98)}
 /* 読み取り欄の「カメラ」ボタン */
 .scanf input{padding-right:104px}
 .camin{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 14px;border-radius:8px;background:light-dark(rgb(47 102 240/.1),rgb(122 162 255/.15))!important;color:var(--bl);border:1px solid light-dark(rgb(47 102 240/.22),rgb(122 162 255/.3))!important;font-size:14px;gap:6px;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -539,7 +541,7 @@ const isA=()=>!!me;
 const IDLE=5*60*1000;
 const stamp=()=>{const d=new Date();return `${ds(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const logx=(act,eq,detail,who)=>{db.log.unshift({t:stamp(),who:who||(me?me.role+'（管理者）':'不明'),act,eq:eq||'',detail:detail||''})};
-const modebar=()=>me?`<div class="modebar"><span class="mode a" title="5分間操作がないと自動でログアウトします">${ic('shield')}管理者モード：${esc(me.role)}</span><button class="ghost" id="logout">${ic('out')}ログアウト</button></div>`:`<div class="modebar"><span class="mode v">${ic('eye')}閲覧モード</span><button class="ghost" id="login">${ic('lock')}管理者ログイン</button></div>`;
+const modebar=()=>cur==='settings'?'':me?`<div class="modebar"><a href="#settings" class="mode a" title="ログアウトは設定画面から。5分間操作がないと自動でログアウトします">${ic('shield')}管理者モード：${esc(me.role)}</a></div>`:`<div class="modebar"><a href="#settings" class="mode v" title="管理者ログインは設定画面から">${ic('eye')}閲覧モード</a></div>`;
 function armIdle(){clearTimeout(idleT);if(me)idleT=setTimeout(()=>logout(true),IDLE)}
 function logout(auto){if(!me)return;logx(auto?'自動ログアウト':'ログアウト');save();me=null;editing=false;pendRep=null;clearTimeout(idleT);if(AV.has(cur))location.hash='home';render();toast(auto?'一定時間操作がなかったため、閲覧モードに戻りました':'ログアウトしました。閲覧モードです','lock')}
 function showLogin(){const o=$('ov');o.innerHTML=`<form class="dlg" id="pinf" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">${ic('lock')}管理者ログイン</h2><p class="note" style="margin:0">職種を選び、共用のPIN（4桁）を入力してください。</p><div class="seg" role="radiogroup" aria-label="職種">${ROLES.map((r,i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span>${r}</span></label>`).join('')}</div><input id="pin" class="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"><div class="err" id="perr" role="alert"></div><div class="row"><button class="pri" style="flex:1;justify-content:center">ログイン</button><button type="button" id="pcancel">キャンセル</button></div><p class="note" style="margin:14px 0 0">デモ用PIN：1234（共用）</p></form>`;o.classList.add('on');setTimeout(()=>$('pin')?.focus(),0)}
@@ -596,6 +598,7 @@ function vHome(){
  return `<div class="hd"><div><h1>Dashboard</h1><p class="lead">手術室の医療機器 ${db.eq.length}台の状態と修理の動き</p></div>
  <form id="scanf" class="sch scanf">${ic('scan')}<input id="scanin" placeholder="管理番号を入力" autocomplete="off" aria-label="管理番号を入力、またはカメラで読み取る"><button type="button" id="camopen" class="camin" aria-label="カメラで読み取る">${ic('camera')}<span>カメラ</span></button></form>
  ${isA()?`<button class="pri" data-go="new">${ic('plus')}機器を登録</button>`:''}</div>
+ ${isA()&&typeof bkNote==='function'?bkNote():''}
  ${dashHtml({kpi:()=>` <h2 style="margin-bottom:10px">概要</h2>
  <div class="kp">
   <div class="k"><div class="ib">${ic('box')}登録機器</div><b>${db.eq.length}<small> 台</small></b></div>
@@ -603,7 +606,7 @@ function vHome(){
   <div class="k a"><div class="ib">${ic('clock')}耐用年数を超過</div><b>${overL.length}<small> 台</small></b></div>
   <div class="k"><div class="ib">${ic('yen')}今年度の修理費</div><b>${yen(cost)}</b></div>
  </div>`,
- bk:()=>isA()&&typeof bkCard==='function'?bkCard():'',rep:()=>isA()?repCard():'',rn:()=>rnCard(),flow:()=>flowCard(),
+ rep:()=>isA()?repCard():'',rn:()=>rnCard(),flow:()=>flowCard(),
  st:()=>`  <div class="card"><h3>${ic('pie')}機器の状態</h3><div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="機器の状態の内訳"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--pn)" stroke-width="11"/>${arcs}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="500" fill="var(--ink)">${db.eq.length}</text><text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--sub)">台</text></svg>
   <ul class="lg">${seg.map(x=>`<li><i style="background:${x[2]}"></i>${x[1]}<b>${x[3]}台</b></li>`).join('')}</ul></div></div>`,
  mon:()=>`  <div class="card"><h3>${ic('chart')}月別の修理・点検件数<select id="per" aria-label="期間" style="margin-left:auto;width:auto;min-height:36px;padding:4px 10px;font-size:14px"><option value="6">直近 6か月</option><option value="12" ${per===12?'selected':''}>直近 12か月</option></select></h3><div class="bars">${[0,1,2,3,4].map(i=>`<div class="gl" style="bottom:calc(26px + (100% - 34px)*${i/4})"><span>${top/4*i}</span></div>`).join('')}
@@ -611,7 +614,7 @@ function vHome(){
  rec:()=>`  <div class="card"><h3>${ic('wrench')}最近の修理・点検</h3><ul class="mini">${recent.map(r=>{const e=db.eq.find(x=>x.id===r.eq);return `<li data-id="${esc(r.eq)}" tabindex="0"><div><b style="font-weight:500">${esc(e?e.name:r.eq)}</b> <span class="note mono">${esc(r.eq)}</span><span class="sm">${esc(r.txt)}</span></div>${kTag(r.k)}<span class="note mono">${jd(r.d).slice(5)}</span></li>`}).join('')}</ul></div>`,
  life:()=>`  <div class="card"><h3>${ic('clock')}耐用年数を超えた機器（更新の検討候補）</h3><ul class="mini">${overL.map(e=>`<li data-id="${esc(e.id)}" tabindex="0"><div><b style="font-weight:500">${esc(e.name)}</b> <span class="note mono">${esc(e.id)}</span><span class="sm">購入 ${jd(e.buy)} · ${esc(e.loc)}</span></div>${lifeBar(e)}</li>`).join('')||'<li class="empty">ありません</li>'}</ul></div>`,
  log:()=>isA()?`<div class="card logc" style="margin-bottom:18px"><div><h3 style="margin:0 0 4px">${ic('clock')}変更履歴（Audit log）</h3><p class="note" style="margin:0">誰が・いつ・何を変更したかの記録です（管理者のみ）。${db.log[0]?`最新：${esc(db.log[0].t)} ${esc(db.log[0].act)}`:''}</p></div><button class="pri" data-go="log">${ic('clock')}変更履歴を開く</button></div>`:''})}
- <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 22）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 23）</p><button id="thm" class="ghost" aria-label="表示の明るさを切り替え">${ic(theme==='dark'?'sun':'moon')}${theme==='dark'?'ライト表示に切り替え':'ダーク表示に切り替え'}</button></div>`;
 }
 
 function vList(){
@@ -630,7 +633,7 @@ function vList(){
  <div class="pnl tw"><table><thead><tr><th>機器</th><th class="hide-m">メーカー / 型式</th><th>シリアル番号</th><th class="hide-s">購入日</th><th class="hide-s">経過 / 耐用</th><th class="hide-m">場所</th><th>状態</th></tr></thead><tbody>
  ${L.map(e=>`<tr class="rw ${e.id===selId?'sel':''}" data-id="${esc(e.id)}" tabindex="0"><td><div class="eqn"><div class="ib">${ic((CAT[e.cat]||CAT['その他'])[0])}</div><div><b>${esc(e.name)}</b><span class="sm mono">${esc(e.id)}</span></div></div></td><td class="hide-m">${esc(e.maker)}<span class="sm">${esc(e.model)}</span></td><td class="mono">${esc(e.sn)}</td><td class="hide-s mono">${jd(e.buy)}</td><td class="hide-s">${lifeBar(e)}</td><td class="hide-m">${esc(e.loc)}</td><td>${stTag(e.st)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">条件に合う機器はありません</td></tr>`}
  </tbody></table></div>
- <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 22）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
+ <p class="note">デモ版：サンプルデータです。入力した内容はこの端末の中にだけ保存されます。（版 23）${isA()?` <button id="reset" style="min-height:32px;padding:2px 10px;font-size:13px">${ic('undo')}サンプルに戻す</button>`:''}</p>`;
 }
 
 function vRepair(){
@@ -1010,7 +1013,7 @@ function docClick(t){const o=t.closest('[data-doc]');if(o){openDoc(o.dataset.doc
  const fl=t.closest('[data-fl]');if(fl){flowNext(fl.dataset.fl);return true}
  return false}
 /* ---- ダッシュボードの並び順（設定画面） */
-const DASH=[['kpi','概要（数字の4枚）','box','full',0],['bk','バックアップ','copy','full',1],['rep','未対応の不具合報告','flag','full',1],['rn','借用中の代替機・レンタル品','truck','full',0],['flow','進行中の修理','wrench','full',0],['st','機器の状態','pie','half',0],['mon','月別の修理・点検件数','chart','half',0],['rec','最近の修理・点検','wrench','half',0],['life','耐用年数を超えた機器','clock','half',0],['log','変更履歴','clock','full',1]];
+const DASH=[['kpi','概要（数字の4枚）','box','full',0],['rep','未対応の不具合報告','flag','full',1],['rn','借用中の代替機・レンタル品','truck','full',0],['flow','進行中の修理','wrench','full',0],['st','機器の状態','pie','half',0],['mon','月別の修理・点検件数','chart','half',0],['rec','最近の修理・点検','wrench','half',0],['life','耐用年数を超えた機器','clock','half',0],['log','変更履歴','clock','full',1]];
 const DASHDEF=DASH.map(x=>x[0]),dashN=k=>(DASH.find(x=>x[0]===k)||[,k])[1];
 const dashCfg=()=>{const c=db.dash||{};const o=(c.order||[]).filter(k=>DASHDEF.includes(k));DASHDEF.forEach(k=>{if(!o.includes(k))o.push(k)});return {order:o,hidden:new Set((c.hidden||[]).filter(k=>DASHDEF.includes(k)))}};
 function dashHtml(B){const {order,hidden}=dashCfg();let h='',half=[];const flush=()=>{if(half.length){h+=`<div class="cards">${half.join('')}</div>`;half=[]}};
@@ -1018,12 +1021,14 @@ function dashHtml(B){const {order,hidden}=dashCfg();let h='',half=[];const flush
 let dashEd=null;
 const dE=()=>{if(!dashEd){const c=dashCfg();dashEd={order:[...c.order],hidden:new Set(c.hidden)}}return dashEd};
 function vSettings(){const ed=isA(),cfg=(ed&&dashEd)||dashCfg(),dirty=ed&&!!dashEd;
- return `<div class="hd"><div><h1>設定</h1><p class="lead">表示の切り替えと、ダッシュボードのカードの並び順を設定します。</p></div></div>
+ return `<div class="hd"><div><h1>設定</h1><p class="lead">管理者ログイン、バックアップとデータの取り込み、表示の切り替え、ダッシュボードの並び順を設定します。</p></div></div>
+ <div class="card" style="margin-bottom:18px"><h3>${ic(ed?'shield':'lock')}管理者ログイン</h3>${ed?`<p style="margin:0 0 10px"><span class="mode a">${ic('shield')}管理者モード：${esc(me.role)}</span></p><p class="note" style="margin:0 0 12px">5分間操作がないと、自動でログアウトして閲覧モードに戻ります。共用の端末なので、作業が終わったらログアウトしてください。</p><button id="logout">${ic('out')}ログアウト</button>`:`<p style="margin:0 0 10px"><span class="mode v">${ic('eye')}閲覧モード</span></p><p class="note" style="margin:0 0 12px">機器の登録・修正、ラベル、変更履歴、並び順の変更などは、管理者（看護師・臨床工学技士）が共用のPINでログインして行います。</p><button class="pri" id="login">${ic('lock')}管理者ログイン</button>`}</div>
+ ${ed?(typeof bkCard==='function'?bkCard():`<div class="card" style="margin-bottom:18px"><h3>${ic('copy')}バックアップとデータの取り込み</h3><p class="note" style="margin:0">この画面はデモ版です。バックアップの書き出しと、バックアップからの取り込みは、アプリ版の設定画面で使えます。</p></div>`):''}
  <div class="card" style="margin-bottom:18px"><h3>${ic(theme==='dark'?'moon':'sun')}表示（ライト／ダーク）</h3><div class="seg thseg" role="radiogroup" aria-label="表示の明るさ">${[['light','ライト表示','sun'],['dark','ダーク表示','moon']].map(([v,n,i])=>`<label><input type="radio" name="thm" value="${v}" ${theme===v?'checked':''}><span>${ic(i)}${n}</span></label>`).join('')}</div><p class="note" style="margin:10px 0 0">この端末に保存されます。閲覧モードでも切り替えられます。</p></div>
  <div class="card"><h3>${ic('grid')}ダッシュボードの並び順${dirty?'<span class="tag am">未保存</span>':''}</h3>
  <p class="note" style="margin:0 0 10px">${ed?'左の「⋮⋮」をつかんで上下に動かすか、矢印のボタンで1つずつ動かします。目のボタンで、そのカードを隠せます。保存すると、この端末のダッシュボードに反映されます。':`${ic('lock')} 並び順の変更は管理者が行います。いまの並び順を表示しています。`}</p>
  <div class="dfix">${ic('lock')}タイトルと管理番号の入力欄は、いつも一番上です</div>
- <ul class="dsl ${ed?'':'ro'}" id="dsl">${cfg.order.map((k,i)=>{const d=DASH.find(y=>y[0]===k),off=cfg.hidden.has(k);return `<li data-k="${k}" class="${off?'off':''}">${ed?`<span class="dgrip" aria-label="つかんで動かす" title="つかんで動かす">${ic('grip')}</span>`:''}<span class="dnm"><span class="dtt">${ic(d[2])}<span class="dt">${d[1]}</span></span>${d[4]?'<span class="tag">管理者のみ</span>':''}${k==='bk'?'<span class="tag">アプリ版</span>':''}${off?'<span class="tag am">非表示</span>':''}</span>${ed?`<button type="button" class="ic" data-dmv="-1" aria-label="上へ" ${i?'':'disabled'}>${ic('cu')}</button><button type="button" class="ic" data-dmv="1" aria-label="下へ" ${i<cfg.order.length-1?'':'disabled'}>${ic('cd')}</button><button type="button" class="ic deye ${off?'off':''}" data-deye aria-label="${off?'表示する':'隠す'}" title="${off?'隠しています（押すと表示）':'表示しています（押すと隠す）'}">${ic(off?'eyeoff':'eye')}</button>`:''}</li>`}).join('')}</ul>
+ <ul class="dsl ${ed?'':'ro'}" id="dsl">${cfg.order.map((k,i)=>{const d=DASH.find(y=>y[0]===k),off=cfg.hidden.has(k);return `<li data-k="${k}" class="${off?'off':''}">${ed?`<span class="dgrip" aria-label="つかんで動かす" title="つかんで動かす">${ic('grip')}</span>`:''}<span class="dnm"><span class="dtt">${ic(d[2])}<span class="dt">${d[1]}</span></span>${d[4]?'<span class="tag">管理者のみ</span>':''}${off?'<span class="tag am">非表示</span>':''}</span>${ed?`<button type="button" class="ic" data-dmv="-1" aria-label="上へ" ${i?'':'disabled'}>${ic('cu')}</button><button type="button" class="ic" data-dmv="1" aria-label="下へ" ${i<cfg.order.length-1?'':'disabled'}>${ic('cd')}</button><button type="button" class="ic deye ${off?'off':''}" data-deye aria-label="${off?'表示する':'隠す'}" title="${off?'隠しています（押すと表示）':'表示しています（押すと隠す）'}">${ic(off?'eyeoff':'eye')}</button>`:''}</li>`}).join('')}</ul>
  ${ed?`<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="pri" id="dsave" ${dirty?'':'disabled'}>${ic('check')}この並びで保存</button><button type="button" id="dreset">${ic('undo')}初期の並びに戻す</button>${dirty?`<button type="button" class="ghost" id="dcancel">変更を取り消す</button>`:''}</div>`:''}
  </div>`}
 {const M=document.querySelector('main');
@@ -1124,9 +1129,11 @@ document.addEventListener('keydown',e=>{
 
 /* ===== アプリ版の追加機能 ===== */
 const dayDiff=t=>t?Math.floor((Date.now()-new Date(t).getTime())/864e5):null;
+function bkNote(){if(!db.meta)db.meta={};const d=dayDiff(db.meta.lastBackup),fd=dayDiff(db.meta.lastFull);const w=d===null||d>=7,fw=fd===null||fd>=31;if(!w&&!fw)return '';
+ return `<a href="#settings" class="card bkw bknote" style="margin-bottom:18px">${ic('alert')}<span>${w?(d===null?'データのバックアップがまだありません':`データのバックアップから${d}日たっています`):`書類も含めたバックアップから${fd===null?'まだ一度も書き出していません':fd+'日たっています'}`}。<b>設定画面</b>で書き出してください。</span></a>`}
 function bkCard(){if(!db.meta)db.meta={};const d=dayDiff(db.meta.lastBackup),fd=dayDiff(db.meta.lastFull);const warn=d===null||d>=7,fw=fd===null||fd>=31;
  const loc=db.docs.filter(x=>!x.url);const lsz=loc.reduce((a,x)=>a+(x.size||0),0);
- return `<div class="card ${warn||fw?'bkw':''}" style="margin-bottom:18px"><h3>${ic('copy')}バックアップ（Backup）</h3>
+ return `<div class="card ${warn||fw?'bkw':''}" style="margin-bottom:18px"><h3>${ic('copy')}バックアップとデータの取り込み（Backup / Restore）</h3>
  <p class="note" style="margin:0 0 10px">データと書類はこの端末の中だけにあります。故障や紛失に備えて、ファイルに書き出してPCで保管してください。</p>
  <ul class="mini bkl"><li><div><b style="font-weight:500">データだけ（毎週）</b><span class="sm">機器・修理・代替機・変更履歴。書類のファイルは含みません</span></div>${warn?`<span class="tag am">${ic('alert')}${d===null?'未実施':d+'日前'}</span>`:`<span class="tag b">前回 ${d}日前</span>`}</li>
  <li><div><b style="font-weight:500">書類も含めて（毎月）</b><span class="sm">データ ＋ この端末に保存した書類 ${loc.length}件（${mb(lsz)}）をまとめた zip ファイル</span></div>${fw?`<span class="tag am">${ic('alert')}${fd===null?'未実施':fd+'日前'}</span>`:`<span class="tag b">前回 ${fd}日前</span>`}</li></ul>
